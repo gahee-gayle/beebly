@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Beebly – Lovely English, powered by ETI</title>
+  <title>Beebly English – Where English buzzes</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;0,9..144,700;0,9..144,800;1,9..144,400;1,9..144,600&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -45,7 +45,7 @@
       background: var(--bg);
       line-height: 1.7;
       font-weight: 400;
-      font-size: 16px;
+      font-size: 17px;
       font-feature-settings: "cv11", "ss01", "ss03";
       -webkit-font-smoothing: antialiased;
     }
@@ -69,18 +69,29 @@
     }
     .nav-brand { display: flex; align-items: center; gap: 12px; text-decoration: none; }
     .nav-logo {
-      width: 42px; height: 42px;
-      background: var(--mint);
-      border-radius: 10px;
+      width: 54px; height: 54px;
       display: flex; align-items: center; justify-content: center;
-      color: white; font-weight: 900; font-size: 15px; letter-spacing: 0.3px;
     }
+    .nav-logo img { width: 100%; height: 100%; object-fit: contain; display: block; }
     .nav-name {
       font-family: 'Fraunces', 'Georgia', serif;
       font-variation-settings: "opsz" 96, "SOFT" 65;
-      font-size: 20px; font-weight: 700; color: var(--mint-deep);
+      font-size: 20px; font-weight: 700; color: #1F1F1F;
       letter-spacing: -0.01em;
       line-height: 1;
+    }
+    .nav-tagline {
+      font-family: 'Inter', system-ui, sans-serif;
+      font-size: 11px;
+      font-weight: 500;
+      color: #999999;
+      letter-spacing: 0.03em;
+      margin-top: 3px;
+      line-height: 1;
+    }
+    .nav-name-sub {
+      color: #1F1F1F;
+      font-weight: 700;
     }
     .nav-sub {
       font-size: 11px; color: var(--ink-soft);
@@ -175,12 +186,12 @@
     .hero-headline {
       font-family: 'Fraunces', 'Georgia', serif;
       font-variation-settings: "opsz" 96, "SOFT" 65;
-      font-size: clamp(36px, 5.2vw, 64px);
+      font-size: clamp(42px, 6vw, 76px);
       font-weight: 700;
       color: var(--mint-deep);
       line-height: 1.08;
       letter-spacing: -0.02em;
-      margin-bottom: 20px;
+      margin-bottom: 22px;
     }
     .hero-headline .underline {
       display: inline-block; position: relative;
@@ -195,20 +206,20 @@
       opacity: 0.55;
     }
     .hero-sub {
-      font-size: 19px;
+      font-size: 22px;
       color: #4B5563;
       font-weight: 600;
-      margin-bottom: 18px;
+      margin-bottom: 20px;
       max-width: 540px;
       line-height: 1.5;
     }
     .hero-desc {
-      font-size: 15.5px;
+      font-size: 17px;
       color: var(--ink-soft);
       font-weight: 600;
       max-width: 560px;
       line-height: 1.65;
-      margin-bottom: 32px;
+      margin-bottom: 36px;
     }
     .hero-desc strong { color: var(--ink); font-weight: 800; }
     .hero-ctas { display: flex; gap: 14px; flex-wrap: wrap; }
@@ -240,39 +251,42 @@
     .mascot-stage {
       position: relative;
       width: 380px; height: 420px;
+      transform: translate(-40px, -40px);
     }
     .mascot {
       position: absolute; left: 50%; top: 50%;
       transform: translate(-50%, -50%);
       width: 360px; height: 290px;
+      z-index: 1;
     }
 
     .bubble {
       position: absolute;
       background: white;
       border: 2px solid var(--line);
-      border-radius: 10px;
-      padding: 10px 14px;
+      border-radius: 12px;
+      padding: 12px 18px;
       font-weight: 700;
-      font-size: 13px;
+      font-size: 16px;
       color: var(--ink);
+      z-index: 2;
     }
     .bubble.hi {
-      top: 10%; left: -10px;
+      top: 10%; left: -20px;
       color: var(--mint-deep);
       border-color: var(--mint-soft);
       animation: bob 3s ease-in-out infinite;
     }
     .bubble.ok {
-      top: 30%; right: -20px;
-      color: var(--lilac-deep);
-      border-color: var(--lilac-soft);
+      bottom: 8%; right: -40px;
+      color: var(--blue-dark);
+      border-color: var(--blue-soft);
       animation: bob 3.5s ease-in-out 0.5s infinite;
     }
     .bubble.abc {
-      bottom: 12%; left: -30px;
-      color: var(--blue-dark);
-      border-color: var(--blue-soft);
+      top: 28%; right: -100px;
+      color: var(--lilac-deep);
+      border-color: var(--lilac-soft);
       animation: bob 4s ease-in-out 1s infinite;
     }
     @keyframes bob {
@@ -301,8 +315,44 @@
     }
 
     @media (max-width: 900px) {
-      .hero-inner { grid-template-columns: 1fr; gap: 40px; }
-      .hero-art { display: none; }
+      .hero-inner {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+        text-align: center;
+      }
+      .hero-text { display: contents; }
+      .hero-scroll { display: none; }
+
+      .hero-headline { order: 1; }
+      .hero-sub      { order: 2; margin-bottom: 0; margin-left: auto; margin-right: auto; }
+      .hero-desc     { order: 3; margin-left: auto; margin-right: auto; }
+      .hero-ctas     { order: 4; justify-content: center; }
+      .hero-art      { order: 5; margin-top: 8px; }
+      .hero-stats    { order: 6; margin-top: 8px; justify-content: center; }
+
+      .hero-art {
+        min-height: 280px;
+      }
+      .mascot-stage {
+        transform: none;
+        width: 280px;
+        height: 260px;
+        margin: 0;
+        margin-right: auto;
+      }
+      .mascot {
+        width: 220px;
+        height: 180px;
+        left: 32%;
+      }
+      .bubble {
+        font-size: 13px;
+        padding: 7px 12px;
+      }
+      .bubble.hi  { top: 6%;  left: -8px; }
+      .bubble.ok  { bottom: 8%; right: -18px; }
+      .bubble.abc { top: 26%; right: -28px; }
     }
 
     /* ═══════ SECTION SHELL ═══════ */
@@ -341,30 +391,32 @@
       display: grid;
       grid-template-columns: 1.05fr 0.95fr;
       gap: 56px;
-      margin-top: 56px;
       align-items: start;
     }
     .overview-text .section-body { max-width: 100%; }
+    .overview-text .section-tag { margin-bottom: 20px; }
+    .overview-text .section-title { margin-bottom: 28px; }
     .overview-callout {
       background: var(--mint-tint);
       border: 2px solid var(--mint-soft);
       border-radius: 24px;
       padding: 32px;
       position: relative;
+      margin-top: 70px;
     }
     .overview-callout::before {
       content: '“';
-      position: absolute; top: 6px; left: 18px;
+      position: absolute; top: 22px; left: 28px;
       font-family: 'Fraunces', 'Georgia', serif;
       font-variation-settings: "opsz" 144, "SOFT" 80;
       font-size: 80px; line-height: 1;
-      color: var(--mint);
-      opacity: 0.35;
+      color: var(--mint-deep);
+      opacity: 0.75;
     }
     .overview-callout p {
-      font-size: 17px; color: var(--ink);
-      line-height: 1.6; font-weight: 700;
-      padding-top: 20px;
+      font-size: 22px; color: var(--ink);
+      line-height: 1.5; font-weight: 700;
+      padding-top: 22px;
       font-family: 'Fraunces', 'Georgia', serif;
       font-variation-settings: "opsz" 96, "SOFT" 65;
     }
@@ -387,14 +439,15 @@
       padding: 14px 18px;
     }
     .bullet-icon {
-      width: 28px; height: 28px; border-radius: 50%;
+      width: 24px; height: 24px; border-radius: 50%;
       background: var(--mint);
       color: white;
-      display: flex; align-items: center; justify-content: center;
+      display: inline-flex; align-items: center; justify-content: center;
       flex-shrink: 0;
-      font-size: 14px; font-weight: 900;
       box-shadow: 0 2px 0 var(--mint-dark);
+      margin-top: 2px;
     }
+    .bullet-icon svg { display: block; }
     .bullet-text { font-size: 15px; color: var(--ink); font-weight: 700; line-height: 1.5; }
 
     @media (max-width: 900px) {
@@ -414,17 +467,27 @@
     }
     .flow-path::before {
       content: '';
-      position: absolute; top: 40px; left: 8%; right: 8%; height: 4px;
+      position: absolute; top: 84px; left: 8%; right: 8%; height: 4px;
       background: repeating-linear-gradient(90deg, var(--mint) 0 10px, transparent 10px 20px);
       border-radius: 2px;
       z-index: 0;
     }
+    /* Bee path: top horizontal + curved corner + vertical, all dashed */
+    .flow-path .bee-path {
+      position: absolute;
+      top: -130px;
+      left: calc(680px + 20px);
+      right: calc(2% - 30px);
+      height: 174px;
+      pointer-events: none;
+      z-index: 0;
+      overflow: visible;
+    }
     .flow-step {
       background: white;
-      border: 2px solid var(--line);
-      border-bottom-width: 4px;
-      border-radius: 20px;
-      padding: 24px 20px;
+      border: 1.5px solid var(--line);
+      border-radius: 16px;
+      padding: 32px 24px;
       position: relative;
       text-align: center;
       transition: transform .15s, border-color .15s;
@@ -437,55 +500,66 @@
       border-radius: 50%;
       color: white;
       font-family: 'Inter', system-ui, sans-serif;
-      font-size: 18px; font-weight: 700;
+      font-size: 24px; font-weight: 700;
       display: flex; align-items: center; justify-content: center;
-      margin: 0 auto 18px;
+      margin: 0 auto 10px;
       position: relative;
     }
     /* Light → dark blue progression across the 5 steps (all white text) */
-    .flow-step:nth-child(1) .step-num { background: #9DC7F5; color: white; }
-    .flow-step:nth-child(2) .step-num { background: #6BAAF0; color: white; }
-    .flow-step:nth-child(3) .step-num { background: #3B82D6; color: white; }
-    .flow-step:nth-child(4) .step-num { background: #2563EB; color: white; }
-    .flow-step:nth-child(5) .step-num { background: #1E40AF; color: white; }
+    .flow-step .step-num { background: transparent; color: #2563EB; border: 2px solid #2563EB; }
 
     .step-label {
       font-family: 'Fraunces', 'Georgia', serif;
       font-variation-settings: "opsz" 96, "SOFT" 65;
-      font-size: 18px; font-weight: 700; color: var(--ink);
-      margin-bottom: 8px;
+      font-size: 20px; font-weight: 700; color: var(--ink);
+      margin-bottom: 10px;
+      letter-spacing: -0.01em;
     }
     .step-body {
-      font-size: 15px; color: var(--ink-soft);
+      font-size: 15.5px; color: var(--ink-soft);
       line-height: 1.65; font-weight: 400;
     }
 
     .flow-banner {
       margin-top: 40px;
       background: var(--mint);
-      border-radius: 24px;
-      padding: 28px 36px;
-      display: flex; align-items: center; justify-content: space-between;
-      flex-wrap: wrap; gap: 16px;
+      border-radius: 20px;
+      padding: 22px 28px;
+      display: flex; align-items: center; justify-content: center;
+      text-align: center;
     }
-    .flow-banner-label {
-      font-size: 12px; color: rgba(255,255,255,0.85);
-      font-weight: 800;
-      text-transform: uppercase; letter-spacing: 0.14em;
-    }
-    .flow-banner-sequence {
-      display: flex; align-items: center; gap: 12px;
-      flex-wrap: wrap;
-    }
-    .flow-banner-sequence span {
+    .flow-banner-message {
       color: white;
-      font-family: 'Fraunces', 'Georgia', serif;
-      font-variation-settings: "opsz" 96, "SOFT" 65;
-      font-size: 16px; font-weight: 600;
+      font-family: 'Inter', system-ui, sans-serif;
+      font-size: clamp(16px, 1.6vw, 22px);
+      font-weight: 600;
+      line-height: 1.5;
+      letter-spacing: 0.01em;
+      word-spacing: 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 28px;
+      flex-wrap: wrap;
+      justify-content: center;
     }
-    .flow-banner-sequence .arr {
-      color: rgba(255,255,255,0.8);
-      font-size: 18px; font-weight: 800;
+    @media (min-width: 901px) {
+      .flow-banner-message {
+        flex-wrap: nowrap;
+        white-space: nowrap;
+      }
+    }
+    .banner-arrow {
+      flex-shrink: 0;
+      opacity: 0.95;
+      transform: translate(5px, -8px);
+    }
+    .flow-banner-message .dot {
+      display: inline-block;
+      padding: 0 0.25em;
+      font-weight: 400;
+      font-size: 2em;
+      line-height: 0;
+      vertical-align: -0.04em;
     }
 
     @media (max-width: 900px) {
@@ -498,6 +572,24 @@
 
     /* ═══════ DEVELOPMENT ═══════ */
     #development { background: var(--bg); }
+    .dev-intro {
+      display: grid;
+      grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+      gap: 56px;
+      align-items: start;
+      margin-top: 0;
+    }
+    .dev-intro .section-body { max-width: none; margin: 0; }
+    .honeycomb-illust {
+      display: flex; justify-content: center; align-items: center;
+    }
+    .honeycomb {
+      width: 100%; max-width: 220px; height: auto;
+    }
+    @media (max-width: 900px) {
+      .dev-intro { grid-template-columns: 1fr; gap: 32px; }
+      .honeycomb { max-width: 180px; }
+    }
     .dev-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -506,41 +598,46 @@
     }
     .dev-card {
       background: white;
-      border: 2px solid var(--line);
-      border-bottom-width: 4px;
-      border-radius: 20px;
-      padding: 32px 26px;
+      border: 1.5px solid var(--line);
+      border-radius: 16px;
+      padding: 32px 24px;
       transition: transform .15s, border-color .15s;
+      text-align: center;
     }
     .dev-card:hover { transform: translateY(-4px); border-color: var(--mint); }
     .dev-icon {
-      width: 64px; height: 64px;
-      border-radius: 18px;
+      width: 56px; height: 56px;
       display: flex; align-items: center; justify-content: center;
-      font-size: 32px;
-      margin-bottom: 20px;
+      margin-bottom: 12px;
+      margin-left: auto;
+      margin-right: auto;
+      color: #1F1F1F;
     }
-    .dev-card:nth-child(1) .dev-icon { background: var(--mint-soft); }
-    .dev-card:nth-child(2) .dev-icon { background: var(--lilac-soft); }
-    .dev-card:nth-child(3) .dev-icon { background: var(--blue-soft); }
+    .dev-icon svg { display: block; width: 56px; height: 56px; }
 
     .dev-title {
       font-family: 'Fraunces', 'Georgia', serif;
       font-variation-settings: "opsz" 96, "SOFT" 65;
       font-size: 20px; font-weight: 700; color: var(--ink);
-      margin-bottom: 12px;
+      margin-bottom: 10px;
       letter-spacing: -0.01em;
     }
     .dev-body {
       font-size: 15.5px; color: var(--ink-soft);
-      line-height: 1.7; font-weight: 400;
+      line-height: 1.65; font-weight: 400;
     }
 
     @media (max-width: 900px) { .dev-grid { grid-template-columns: 1fr 1fr; } }
     @media (max-width: 600px) { .dev-grid { grid-template-columns: 1fr; } }
 
     /* ═══════ TRAINING ═══════ */
-    #training { background: var(--mint-tint); }
+    #training {
+      background: #2563EB;
+      color: white;
+    }
+    #training .section-tag { background: #FBC02D; color: #1E40AF; }
+    #training .section-title { color: white; }
+    #training .section-body { color: rgba(255,255,255,0.85); }
     .training-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -549,7 +646,47 @@
       align-items: start;
     }
     .training-features {
-      display: flex; flex-direction: column; gap: 12px;
+      display: flex; flex-direction: column;
+      position: relative;
+      background: white;
+      border: 1.5px solid var(--line);
+      border-radius: 14px;
+      padding: 40px 36px;
+      margin-top: -150px;
+    }
+    .features-header {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    .mini-bee.inline-bee {
+      position: static;
+      width: 72px; height: 48px;
+      flex-shrink: 0;
+      transform: rotate(-10deg);
+    }
+    .features-title {
+      font-family: 'Fraunces', 'Georgia', serif;
+      font-variation-settings: "opsz" 96, "SOFT" 65;
+      font-size: 28px; font-weight: 700;
+      color: var(--mint-deep);
+      margin-bottom: 0;
+      line-height: 1.2;
+    }
+    .training-features .feature-row {
+      background: transparent;
+      border: none;
+      border-bottom: 1px solid var(--line-soft);
+      border-radius: 0;
+      padding: 14px 0;
+    }
+    .training-features .feature-row:last-child {
+      border-bottom: none;
+    }
+    .training-features .feature-text {
+      font-size: 17px;
+      font-weight: 500;
     }
     .feature-row {
       display: flex; align-items: flex-start; gap: 14px;
@@ -611,12 +748,32 @@
       flex-shrink: 0; margin-top: 2px;
     }
     .tq-text {
-      font-size: 14.5px; color: var(--ink);
+      font-size: 17px; color: var(--ink);
       line-height: 1.6; font-weight: 500;
     }
 
     @media (max-width: 900px) {
       .training-grid { grid-template-columns: 1fr; gap: 40px; }
+    }
+
+    #training-cta {
+      background: #FBC02D;
+      text-align: center;
+    }
+    #training-cta .duo-btn {
+      background: #2563EB;
+      color: white;
+    }
+    #training-cta .duo-btn:hover { filter: brightness(1.1); }
+    .training-cta-text {
+      font-family: 'Fraunces', 'Georgia', serif;
+      font-variation-settings: "opsz" 96, "SOFT" 65;
+      font-size: clamp(24px, 3vw, 32px); font-weight: 700;
+      color: #1F1F1F;
+      margin-bottom: 28px;
+      max-width: 720px;
+      margin-left: auto; margin-right: auto;
+      line-height: 1.35;
     }
 
     /* ═══════ WHY ═══════ */
@@ -662,23 +819,101 @@
     .why-title {
       font-family: 'Fraunces', 'Georgia', serif;
       font-variation-settings: "opsz" 96, "SOFT" 65;
-      font-size: 22px; font-weight: 700; color: var(--ink);
-      margin-bottom: 10px;
+      font-size: 26px; font-weight: 700; color: var(--ink);
+      margin-bottom: 12px;
       letter-spacing: -0.01em;
     }
     .why-body {
-      font-size: 15.5px; color: var(--ink-soft);
+      font-size: 17.5px; color: var(--ink-soft);
       line-height: 1.7; font-weight: 400;
+    }
+
+    /* ═══════ CURRICULUM ═══════ */
+    #curriculum {
+      background: #FFFCF0;
+    }
+    .curriculum-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 28px;
+      margin-top: 56px;
+    }
+    .curriculum-card {
+      background: white;
+      border: 1.5px solid var(--line);
+      border-radius: 20px;
+      padding: 40px 32px 36px;
+      text-align: center;
+      transition: transform .18s, box-shadow .18s, border-color .18s;
+    }
+    .curriculum-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 12px 32px rgba(0,0,0,0.06);
+      border-color: #D4A93A;
+    }
+    .curriculum-icon {
+      width: 72px; height: 72px;
+      display: flex; align-items: center; justify-content: center;
+      margin: 0 auto 20px;
+      color: #1F1F1F;
+    }
+    .curriculum-icon svg { display: block; width: 72px; height: 72px; }
+    .curriculum-count {
+      display: inline-block;
+      font-family: 'Inter', system-ui, sans-serif;
+      font-size: 13px; font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #2563EB;
+      background: #E8F0FE;
+      padding: 6px 14px;
+      border-radius: 999px;
+      margin-bottom: 16px;
+    }
+    .curriculum-group {
+      font-family: 'Fraunces', 'Georgia', serif;
+      font-variation-settings: "opsz" 96, "SOFT" 65;
+      font-size: 28px; font-weight: 700;
+      color: var(--ink);
+      letter-spacing: -0.01em;
+      margin-bottom: 4px;
+    }
+    .curriculum-subgroup {
+      font-family: 'Inter', system-ui, sans-serif;
+      font-size: 14px; font-weight: 500;
+      color: var(--ink-soft);
+      margin-bottom: 18px;
+      letter-spacing: 0.02em;
+    }
+    .curriculum-desc {
+      font-size: 15.5px;
+      color: var(--ink-soft);
+      line-height: 1.65;
+      text-align: left;
+    }
+    .curriculum-textbook {
+      margin-top: 20px;
+      padding-top: 18px;
+      border-top: 1px solid var(--line);
+      font-family: 'Inter', system-ui, sans-serif;
+      font-size: 13px; font-weight: 500;
+      color: var(--ink-soft);
+      letter-spacing: 0.01em;
+      text-align: left;
+    }
+    .curriculum-textbook-label {
+      display: block;
+      font-size: 11px; font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: #D4A93A;
+      margin-bottom: 6px;
     }
 
     /* ═══════ WHO ═══════ */
     #who {
-      background: #2563EB;
-      color: white;
+      background: var(--mint-tint);
     }
-    #who .section-tag { background: rgba(255,255,255,0.2); color: white; }
-    #who .section-title { color: white; }
-    #who .section-body { color: rgba(255,255,255,0.85); }
 
     .who-grid {
       display: grid;
@@ -688,32 +923,32 @@
     }
     .who-card {
       background: white;
-      border: 1px solid rgba(255,255,255,0.4);
-      border-radius: 14px;
-      padding: 28px 24px;
+      border: 1.5px solid var(--line);
+      border-radius: 16px;
+      padding: 32px 24px;
       transition: transform .15s;
+      text-align: center;
     }
     .who-card:hover {
       transform: translateY(-3px);
     }
     .who-icon {
-      width: 54px; height: 54px;
-      background: #DBEAFE;
-      border-radius: 12px;
+      width: 56px; height: 56px;
       display: flex; align-items: center; justify-content: center;
-      font-size: 28px;
-      margin-bottom: 18px;
+      margin: 0 auto 12px;
+      color: #1F1F1F;
     }
+    .who-icon svg { display: block; width: 56px; height: 56px; }
     .who-title {
       font-family: 'Fraunces', 'Georgia', serif;
       font-variation-settings: "opsz" 96, "SOFT" 65;
-      font-size: 17px; font-weight: 700; color: var(--ink);
-      margin-bottom: 8px;
+      font-size: 20px; font-weight: 700; color: var(--ink);
+      margin-bottom: 10px;
       letter-spacing: -0.01em;
     }
     .who-body {
-      font-size: 15px; color: var(--ink-soft);
-      line-height: 1.7; font-weight: 400;
+      font-size: 15.5px; color: var(--ink-soft);
+      line-height: 1.65; font-weight: 400;
     }
 
     /* ═══════ SUMMARY ═══════ */
@@ -733,6 +968,7 @@
       width: 200px; height: 240px;
       margin: 0 auto 4px;
       display: block;
+      overflow: visible;
     }
 
     /* Small decorative bee (reusable) */
@@ -740,8 +976,8 @@
       position: absolute;
       pointer-events: none;
     }
-    .mini-bee.tr { top: -28px; right: -18px; width: 88px; height: 66px; transform: rotate(-10deg); }
-    .mini-bee.tl { top: -24px; left: -14px; width: 74px; height: 56px; transform: rotate(8deg) scaleX(-1); }
+    .mini-bee.tr { top: -28px; right: -18px; width: 88px; height: 66px; transform: rotate(10deg) scaleX(-1); }
+    .mini-bee.tl { top: -24px; left: -14px; width: 74px; height: 56px; transform: rotate(-10deg); }
     .mini-bee.bl { bottom: -22px; left: 10%; width: 70px; height: 52px; transform: rotate(-6deg); }
     .mini-bee.br { bottom: -24px; right: 8%; width: 70px; height: 52px; transform: rotate(6deg) scaleX(-1); }
 
@@ -773,28 +1009,30 @@
 
     /* ═══════ FOOTER ═══════ */
     footer {
-      background: var(--mint);
+      background: #FCC93E;
       padding: 56px 5% 36px;
       text-align: center;
-      color: white;
+      color: #1F1F1F;
     }
     .footer-logo {
-      width: 56px; height: 56px;
-      background: rgba(255,255,255,0.18);
-      border-radius: 18px;
+      width: 64px; height: 64px;
       display: inline-flex; align-items: center; justify-content: center;
-      color: white; font-weight: 900; font-size: 17px;
-      margin-bottom: 16px;
+      margin-bottom: -4px;
     }
+    .footer-logo img { width: 100%; height: 100%; object-fit: contain; display: block; }
     footer .footer-name {
       font-family: 'Fraunces', 'Georgia', serif;
       font-variation-settings: "opsz" 96, "SOFT" 65;
       font-size: 22px; font-weight: 700;
-      color: white;
+      color: #1F1F1F;
       margin-bottom: 6px;
     }
+    footer .footer-name .nav-name-sub {
+      color: #1F1F1F;
+      font-weight: 700;
+    }
     footer .footer-sub {
-      color: rgba(255,255,255,0.55);
+      color: rgba(31,31,31,0.65);
       font-size: 13px;
       font-weight: 600;
       margin-bottom: 26px;
@@ -805,18 +1043,18 @@
       flex-wrap: wrap;
     }
     .footer-links a {
-      color: rgba(255,255,255,0.7);
+      color: rgba(31,31,31,0.75);
       text-decoration: none;
       font-size: 13px; font-weight: 800;
       text-transform: uppercase; letter-spacing: 0.08em;
       transition: color .15s;
     }
-    .footer-links a:hover { color: var(--mint); }
+    .footer-links a:hover { color: #1F1F1F; }
     .footer-copy {
-      font-size: 12px; color: rgba(255,255,255,0.4);
+      font-size: 12px; color: rgba(31,31,31,0.55);
       font-weight: 700; letter-spacing: 0.04em;
       padding-top: 20px;
-      border-top: 2px solid rgba(255,255,255,0.08);
+      border-top: 2px solid rgba(31,31,31,0.12);
     }
 
     /* ═══════ NAV RESPONSIVE ═══════ */
@@ -834,17 +1072,18 @@
 <!-- NAV -->
 <nav>
   <a href="#hero" class="nav-brand">
-    <div class="nav-logo">B</div>
+    <div class="nav-logo"><img src="beebly_logo.png" alt="Beebly logo"/></div>
     <div>
-      <div class="nav-name">Beebly</div>
-      <div class="nav-sub">powered by ETI</div>
+      <div class="nav-name">Beebly <span class="nav-name-sub">English</span></div>
+      <div class="nav-tagline">Where English buzzes</div>
     </div>
   </a>
   <ul>
     <li><a href="#overview">Overview</a></li>
+    <li><a href="#who">Who</a></li>
     <li><a href="#flow">Learning Flow</a></li>
+    <li><a href="#why">Why Beebly</a></li>
     <li><a href="#training">Training</a></li>
-    <li><a href="#why">Why ETI</a></li>
     <li class="nav-cta-wrap"><a href="#summary" class="nav-cta">Get Started</a></li>
   </ul>
 </nav>
@@ -862,15 +1101,15 @@
         A clear and smart learning flow — for all ages, levels, and learning environments.
       </p>
       <p class="hero-desc">
-        <strong>ETI</strong> is an English teaching framework that rethinks how learners engage with English — from listening and participation to meaningful use. A clear flow that makes English accessible for learners and easy for teachers to apply.
+        <strong>Beebly</strong> is an English teaching program that rethinks how learners engage with English — from listening and participation to meaningful use. A clear flow that makes English accessible for learners and easy for teachers to apply.
       </p>
 
       <div class="hero-ctas">
-        <a href="#overview" class="duo-btn">
-          Explore the Framework
+        <a href="#curriculum" class="duo-btn">
+          Explore Curriculum
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
         </a>
-        <a href="#flow" class="duo-btn outline">See the Flow</a>
+        <a href="#training" class="duo-btn outline">For Teachers</a>
       </div>
 
       <div class="hero-stats">
@@ -892,8 +1131,8 @@
         <div class="bubble ok">Great job!</div>
         <div class="bubble abc">A · B · C</div>
 
-        <!-- ETI BEE MASCOT (flat, minimal, cute — hero saying Hi!) -->
-        <svg class="mascot" viewBox="0 0 320 260" xmlns="http://www.w3.org/2000/svg" aria-label="ETI bee mascot">
+        <!-- Beebly bee mascot (flat, minimal, cute — hero saying Hi!) -->
+        <svg class="mascot" viewBox="0 0 320 260" xmlns="http://www.w3.org/2000/svg" aria-label="Beebly bee mascot">
           <defs>
             <clipPath id="heroBeeClip">
               <ellipse cx="170" cy="160" rx="105" ry="72"/>
@@ -910,47 +1149,48 @@
 
             <!-- Wings (white with black outline, behind body) -->
             <g>
-              <ellipse cx="218" cy="80" rx="38" ry="52"
+              <ellipse cx="190" cy="80" rx="34" ry="47"
                        fill="white" stroke="#1F1F1F" stroke-width="3.5"
-                       transform="rotate(-18 218 80)">
+                       transform="rotate(-18 190 80)">
                 <animateTransform attributeName="transform" type="rotate"
-                  values="-18 218 80; -26 218 80; -18 218 80"
+                  values="-18 190 80; -26 190 80; -18 190 80"
                   dur="0.3s" repeatCount="indefinite"/>
               </ellipse>
-              <ellipse cx="253" cy="98" rx="30" ry="42"
+              <ellipse cx="240" cy="98" rx="38" ry="52"
                        fill="white" stroke="#1F1F1F" stroke-width="3.5"
-                       transform="rotate(12 253 98)">
+                       transform="rotate(24 240 98)">
                 <animateTransform attributeName="transform" type="rotate"
-                  values="12 253 98; 22 253 98; 12 253 98"
+                  values="24 240 98; 34 240 98; 24 240 98"
                   dur="0.3s" repeatCount="indefinite"/>
               </ellipse>
             </g>
 
-            <!-- Stinger (small black triangle at back) -->
-            <path d="M272 158 L 292 163 L 272 168 Z" fill="#1F1F1F"/>
+            <!-- Stinger (small triangle at back, lightly softened) -->
+            <path d="M272 158 L 290 163 L 272 168 Z"
+                  fill="#1F1F1F" stroke="#1F1F1F" stroke-width="1.2" stroke-linejoin="round"/>
 
             <!-- Body (yellow oval with thick outline) -->
             <ellipse cx="170" cy="160" rx="105" ry="72"
                      fill="#FBC02D" stroke="#1F1F1F" stroke-width="4"/>
 
-            <!-- Stripes (black vertical, clipped to body) -->
+            <!-- Stripes (subtle left-curve in middle, following body) -->
             <g clip-path="url(#heroBeeClip)">
-              <path d="M175 85 Q 168 160, 175 235 L 192 235 Q 185 160, 192 85 Z" fill="#1F1F1F"/>
-              <path d="M210 85 Q 203 160, 210 235 L 227 235 Q 220 160, 227 85 Z" fill="#1F1F1F"/>
-              <path d="M245 85 Q 238 160, 245 235 L 262 235 Q 255 160, 262 85 Z" fill="#1F1F1F"/>
+              <path d="M170 85 Q 166 160, 170 235 L 187 235 Q 183 160, 187 85 Z" fill="#1F1F1F"/>
+              <path d="M205 85 Q 201 160, 205 235 L 222 235 Q 218 160, 222 85 Z" fill="#1F1F1F"/>
+              <path d="M240 85 Q 236 160, 240 235 L 257 235 Q 253 160, 257 85 Z" fill="#1F1F1F"/>
             </g>
 
             <!-- Antennae (two curved lines with dots) -->
             <g stroke="#1F1F1F" stroke-width="5" stroke-linecap="round" fill="none">
-              <path d="M96 132 Q 84 95 108 70"/>
-              <path d="M118 128 Q 114 92 140 72"/>
+              <path d="M96 129 Q 84 92 108 67"/>
+              <path d="M118 123 Q 114 87 140 67"/>
             </g>
-            <circle cx="108" cy="70" r="5" fill="#1F1F1F"/>
-            <circle cx="140" cy="72" r="5" fill="#1F1F1F"/>
+            <circle cx="108" cy="67" r="5" fill="#1F1F1F"/>
+            <circle cx="140" cy="67" r="5" fill="#1F1F1F"/>
 
-            <!-- Eyes (two tiny vertical dashes) -->
-            <rect x="108" y="152" width="5" height="18" rx="2.5" fill="#1F1F1F"/>
-            <rect x="128" y="152" width="5" height="18" rx="2.5" fill="#1F1F1F"/>
+            <!-- Eyes (short rounded dashes) -->
+            <rect x="106" y="150" width="5" height="13" rx="2.5" fill="#1F1F1F"/>
+            <rect x="126" y="150" width="5" height="13" rx="2.5" fill="#1F1F1F"/>
           </g>
         </svg>
       </div>
@@ -964,19 +1204,18 @@
 <!-- OVERVIEW -->
 <section id="overview">
   <div class="section-inner">
-    <p class="section-tag">What Is ETI?</p>
-    <h2 class="section-title">A framework built on<br>how language naturally develops</h2>
-
     <div class="overview-grid">
       <div class="overview-text">
+        <p class="section-tag">What Is Beebly?</p>
+        <h2 class="section-title">A framework built on<br>how language naturally develops</h2>
         <p class="section-body">
-          <strong>ETI</strong> stands for <strong>English Teaching Institute</strong>. ETI is an English teaching framework built around how learners naturally develop language — from first exposure to confident use.
+          <strong>Beebly</strong> is an English teaching program built around how learners naturally develop language — from first exposure to confident use.
         </p>
         <p class="section-body">
-          Rather than beginning with explanation or analysis, ETI provides a clear learning flow that helps learners engage with English through listening, speaking, and meaningful action. Language develops through repeated exposure, participation, and use.
+          Rather than beginning with explanation or analysis, Beebly provides a clear learning flow that helps learners engage with English through listening, speaking, and meaningful action. Language develops through repeated exposure, participation, and use.
         </p>
         <p class="section-body">
-          The ETI framework provides a clear and practical learning flow, making English accessible for learners and easy for teachers to apply across ages, levels, and learning environments.
+          The Beebly approach provides a clear and practical learning flow, making English accessible for learners and easy for teachers to apply across ages, levels, and learning environments.
         </p>
       </div>
 
@@ -988,36 +1227,46 @@
               <defs>
                 <clipPath id="miniBee1Clip"><ellipse cx="70" cy="48" rx="34" ry="22"/></clipPath>
               </defs>
-              <ellipse cx="58" cy="22" rx="12" ry="16" fill="white" stroke="#1F1F1F" stroke-width="2.5" transform="rotate(-20 58 22)"/>
-              <ellipse cx="75" cy="18" rx="10" ry="14" fill="white" stroke="#1F1F1F" stroke-width="2.5" transform="rotate(12 75 18)"/>
+              <ellipse cx="58" cy="22" rx="12" ry="16" fill="white" stroke="#1F1F1F" stroke-width="2.5" transform="rotate(-20 58 22)">
+                <animateTransform attributeName="transform" type="rotate"
+                  values="-20 58 22; -30 58 22; -20 58 22"
+                  dur="0.4s" repeatCount="indefinite"/>
+              </ellipse>
+              <ellipse cx="75" cy="18" rx="10" ry="14" fill="white" stroke="#1F1F1F" stroke-width="2.5" transform="rotate(12 75 18)">
+                <animateTransform attributeName="transform" type="rotate"
+                  values="12 75 18; 22 75 18; 12 75 18"
+                  dur="0.4s" repeatCount="indefinite"/>
+              </ellipse>
               <path d="M36 48 L 28 50 L 36 53 Z" fill="#1F1F1F"/>
               <ellipse cx="70" cy="48" rx="34" ry="22" fill="#FBC02D" stroke="#1F1F1F" stroke-width="3"/>
               <g clip-path="url(#miniBee1Clip)">
-                <path d="M58 26 Q 56 48, 58 70 L 64 70 Q 62 48, 64 26 Z" fill="#1F1F1F"/>
-                <path d="M74 26 Q 72 48, 74 70 L 80 70 Q 78 48, 80 26 Z" fill="#1F1F1F"/>
-                <path d="M90 26 Q 88 48, 90 70 L 96 70 Q 94 48, 96 26 Z" fill="#1F1F1F"/>
+                <path d="M45 26 Q 44 48, 45 70 L 50 70 Q 49 48, 50 26 Z" fill="#1F1F1F"/>
+                <path d="M56 26 Q 55 48, 56 70 L 61 70 Q 60 48, 61 26 Z" fill="#1F1F1F"/>
+                <path d="M67 26 Q 66 48, 67 70 L 72 70 Q 71 48, 72 26 Z" fill="#1F1F1F"/>
               </g>
               <g stroke="#1F1F1F" stroke-width="2" stroke-linecap="round" fill="none">
-                <path d="M94 36 Q 100 22, 104 14"/>
-                <path d="M100 38 Q 108 26, 112 20"/>
+                <path d="M94 36 Q 92 22, 104 14"/>
+                <path d="M100 38 Q 100 26, 112 20"/>
               </g>
-              <circle cx="96" cy="47" r="2" fill="#1F1F1F"/>
+              <circle cx="104" cy="14" r="2.5" fill="#1F1F1F"/>
+              <circle cx="112" cy="20" r="2.5" fill="#1F1F1F"/>
+              <circle cx="90" cy="44" r="2" fill="#1F1F1F"/>
             </svg>
           </div>
           <p>Language is not learned through explanation alone — it develops through exposure, participation, and use.</p>
-          <cite>— ETI Framework Principle</cite>
+          <cite>— The Beebly Way</cite>
         </div>
         <div class="bullet-list">
           <div class="bullet-row">
-            <div class="bullet-icon">✓</div>
+            <div class="bullet-icon"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L19 7"/></svg></div>
             <div class="bullet-text">Begins with natural exposure and imitation</div>
           </div>
           <div class="bullet-row">
-            <div class="bullet-icon">✓</div>
+            <div class="bullet-icon"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L19 7"/></svg></div>
             <div class="bullet-text">Progressively develops comprehension and use</div>
           </div>
           <div class="bullet-row">
-            <div class="bullet-icon">✓</div>
+            <div class="bullet-icon"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L19 7"/></svg></div>
             <div class="bullet-text">Integrates listening, speaking, and action into one continuous cycle</div>
           </div>
         </div>
@@ -1027,18 +1276,123 @@
 </section>
 
 
+<!-- WHO IT'S FOR -->
+<section id="who">
+  <div class="section-inner">
+    <p class="section-tag">Who Beebly Is For</p>
+    <h2 class="section-title">Designed for diverse<br>teaching contexts</h2>
+
+    <div class="who-grid">
+      <div class="who-card">
+        <div class="who-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <!-- Yellow silhouette shadow -->
+            <rect x="4.5" y="5" width="19" height="14" rx="1.5" fill="#FBC02D" stroke="none" opacity="0.75"/>
+            <!-- Chalkboard frame -->
+            <rect x="2.5" y="3" width="19" height="14" rx="1.5"/>
+            <!-- "ABC" written on board -->
+            <text x="12" y="13" text-anchor="middle" font-family="system-ui, sans-serif" font-size="7" font-weight="700" stroke="none" fill="currentColor">ABC</text>
+            <!-- Stand -->
+            <line x1="12" y1="17" x2="12" y2="21"/>
+            <line x1="8.5" y1="21" x2="15.5" y2="21"/>
+          </svg>
+        </div>
+        <div class="who-title">English Teachers</div>
+        <div class="who-body">Teachers seeking a clear, practical program for language instruction — native or non-native speakers alike.</div>
+      </div>
+      <div class="who-card">
+        <div class="who-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <!-- Yellow silhouette shadow -->
+            <g fill="#FBC02D" stroke="none" opacity="0.75">
+              <circle cx="10" cy="8" r="3"/>
+              <path d="M4.5 22 V 18 c 0 -2.5 2.5 -4 5.5 -4 s 5.5 1.5 5.5 4 V 22 Z"/>
+              <circle cx="19.5" cy="11" r="2"/>
+              <path d="M15.5 22 V 19 c 0 -1.7 2 -3 4 -3 s 4 1.3 4 3 V 22 Z"/>
+            </g>
+            <!-- Larger person (mentor, left) -->
+            <circle cx="8" cy="6" r="3"/>
+            <path d="M2.5 20 V 16 c 0 -2.5 2.5 -4 5.5 -4 s 5.5 1.5 5.5 4 V 20"/>
+            <!-- Smaller person (trainee, right) -->
+            <circle cx="17.5" cy="9" r="2"/>
+            <path d="M13.5 20 V 17 c 0 -1.7 2 -3 4 -3 s 4 1.3 4 3 V 20"/>
+          </svg>
+        </div>
+        <div class="who-title">Teacher Trainers</div>
+        <div class="who-body">Trainers who need a structured, repeatable model for equipping new instructors quickly and effectively.</div>
+      </div>
+      <div class="who-card">
+        <div class="who-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <!-- Yellow silhouette shadow (simplified house shape, offset) -->
+            <path d="M14 4 L 24 10 V 24 H 4 V 10 Z" fill="#FBC02D" stroke="none" opacity="0.75"/>
+            <!-- Outline -->
+            <path d="M14 22v-4a2 2 0 0 0-4 0v4"/>
+            <path d="M18 10l4 2v8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-8l4-2"/>
+            <path d="M18 5v17"/>
+            <path d="M4 6l8-4 8 4"/>
+            <path d="M6 5v17"/>
+            <circle cx="12" cy="9" r="2"/>
+          </svg>
+        </div>
+        <div class="who-title">Schools &amp; Centers</div>
+        <div class="who-body">Institutions looking for a consistent instructional approach that works across classrooms and programs.</div>
+      </div>
+      <div class="who-card">
+        <div class="who-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <!-- Yellow silhouette shadow -->
+            <circle cx="14" cy="14" r="10" fill="#FBC02D" stroke="none" opacity="0.75"/>
+            <!-- Outline -->
+            <circle cx="12" cy="12" r="10"/>
+            <path d="M8 14s1.5 2 4 2 4-2 4-2"/>
+            <line x1="9" y1="9" x2="9.01" y2="9"/>
+            <line x1="15" y1="9" x2="15.01" y2="9"/>
+          </svg>
+        </div>
+        <div class="who-title">Children's&nbsp;Programs</div>
+        <div class="who-body">Especially effective for young learners — Beebly mirrors how children naturally acquire language.</div>
+      </div>
+      <div class="who-card">
+        <div class="who-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <!-- Yellow silhouette shadow -->
+            <circle cx="14" cy="14" r="10" fill="#FBC02D" stroke="none" opacity="0.75"/>
+            <!-- Outline -->
+            <circle cx="12" cy="12" r="10"/>
+            <line x1="2" y1="12" x2="22" y2="12"/>
+            <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
+          </svg>
+        </div>
+        <div class="who-title">ESL Environments</div>
+        <div class="who-body">Works in English-as-a-Second-Language settings, including resource-limited and multilingual contexts.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
 <!-- LEARNING FLOW -->
 <section id="flow">
   <div class="section-inner">
-    <p class="section-tag">The ETI Learning Flow</p>
+    <p class="section-tag">The Beebly Learning Flow</p>
     <h2 class="section-title">From listening to confident use</h2>
     <div class="flow-intro">
       <p class="section-body">
-        ETI follows a clear and repeatable sequence that reflects how language naturally moves from sound familiarity to practical communication. Rather than separating skills, ETI integrates listening, speaking, and action into one continuous learning cycle.
+        Beebly follows a clear and repeatable sequence that reflects how language naturally moves from sound familiarity to practical communication. Rather than separating skills, the flow integrates listening, speaking, and action into one continuous learning cycle.
       </p>
     </div>
 
     <div class="flow-path">
+      <svg class="bee-path" viewBox="0 0 300 144" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M 0 2 L 270 2 Q 298 2 298 30 L 298 144"
+              stroke="#3FB958"
+              stroke-width="4"
+              stroke-dasharray="10 10"
+              stroke-linecap="butt"
+              vector-effect="non-scaling-stroke"
+              fill="none"/>
+      </svg>
       <div class="flow-step">
         <div class="step-num">1</div>
         <div class="step-label">Listen</div>
@@ -1067,18 +1421,13 @@
     </div>
 
     <div class="flow-banner">
-      <div class="flow-banner-label">The ETI Sequence</div>
-      <div class="flow-banner-sequence">
-        <span>Listen</span>
-        <span class="arr">→</span>
-        <span>Speak</span>
-        <span class="arr">→</span>
-        <span>Listen &amp; Speak</span>
-        <span class="arr">→</span>
-        <span>Do</span>
-        <span class="arr">→</span>
-        <span>Speak &amp; Do</span>
-      </div>
+      <p class="flow-banner-message">
+        <svg class="banner-arrow" width="68" height="32" viewBox="0 0 56 26" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M5 3 L 5 16 Q 5 20 9 20 L 50 20" stroke-dasharray="6 5"/>
+          <path d="M44 14 L 50 20 L 44 26"/>
+        </svg>
+        Five simple steps<span class="dot">·</span>One natural flow<span class="dot">·</span>English without explanation
+      </p>
     </div>
   </div>
 </section>
@@ -1087,25 +1436,99 @@
 <!-- HOW LEARNING DEVELOPS -->
 <section id="development">
   <div class="section-inner">
-    <p class="section-tag">How Learning Develops</p>
-    <h2 class="section-title">Natural entry. Guided growth.</h2>
-    <p class="section-body">
-      In ETI, comprehension is not demanded at the start — it is intentionally developed as learners move through the learning cycle. Especially for younger learners, language acquisition begins with exposure and imitation, just as children naturally acquire their first language.
-    </p>
+    <div class="dev-intro">
+      <div class="dev-text">
+        <p class="section-tag">How Learning Develops</p>
+        <h2 class="section-title">Natural entry. Guided growth.</h2>
+        <p class="section-body">
+          In Beebly, comprehension is not demanded at the start — it is intentionally developed as learners move through the learning cycle. Especially for younger learners, language acquisition begins with exposure and imitation, just as children naturally acquire their first language.
+        </p>
+      </div>
+
+      <div class="honeycomb-illust" aria-hidden="true">
+        <svg class="honeycomb" viewBox="-15 0 215 200" xmlns="http://www.w3.org/2000/svg">
+          <!-- Branch on top (curved, thicker) -->
+          <path d="M -15 43 Q 75 57 165 41"
+                stroke="#FBC02D" stroke-width="4.5" stroke-linecap="round" fill="none"/>
+          <!-- Branch offshoot (longer, more central) -->
+          <path d="M 115 47 Q 147 31 175 21"
+                stroke="#FBC02D" stroke-width="3.5" stroke-linecap="round" fill="none"/>
+
+          <!-- Strings/cords hanging hive from branch -->
+          <line x1="61" y1="51" x2="61" y2="73" stroke="#FBC02D" stroke-width="4.5" stroke-linecap="round"/>
+          <line x1="89" y1="51" x2="89" y2="73" stroke="#FBC02D" stroke-width="4.5" stroke-linecap="round"/>
+
+          <!-- Hive layers (5 layers, white fill, yellow outline) -->
+          <rect x="35" y="71" width="80" height="22" rx="11" fill="white" stroke="#FBC02D" stroke-width="3"/>
+          <rect x="21" y="93" width="108" height="22" rx="11" fill="white" stroke="#FBC02D" stroke-width="3"/>
+          <rect x="11" y="115" width="128" height="22" rx="11" fill="white" stroke="#FBC02D" stroke-width="3"/>
+          <rect x="19" y="137" width="112" height="22" rx="11" fill="white" stroke="#FBC02D" stroke-width="3"/>
+          <rect x="33" y="159" width="84" height="22" rx="11" fill="white" stroke="#FBC02D" stroke-width="3"/>
+
+          <!-- Entrance hole (white fill, drawn on top so it overlaps layers) -->
+          <circle cx="75" cy="148" r="14" fill="white" stroke="#FBC02D" stroke-width="3"/>
+
+          <!-- Decorations — varied sizes, close to hive, asymmetric -->
+          <!-- Right side: 2 circles + 1 line -->
+          <circle cx="148" cy="95" r="3.5" fill="none" stroke="#FBC02D" stroke-width="2"/>
+          <line x1="148" y1="135" x2="160" y2="135" stroke="#FBC02D" stroke-width="2" stroke-linecap="round"/>
+          <circle cx="155" cy="170" r="2" fill="none" stroke="#FBC02D" stroke-width="2"/>
+
+          <!-- Left side: 1 line + 2 circles (varied sizes) -->
+          <line x1="15" y1="88" x2="23" y2="88" stroke="#FBC02D" stroke-width="2" stroke-linecap="round"/>
+          <circle cx="-5" cy="125" r="4" fill="none" stroke="#FBC02D" stroke-width="2"/>
+          <circle cx="20" cy="168" r="2.5" fill="none" stroke="#FBC02D" stroke-width="2"/>
+        </svg>
+      </div>
+    </div>
 
     <div class="dev-grid">
       <div class="dev-card">
-        <div class="dev-icon">👂</div>
+        <div class="dev-icon">
+          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <!-- Yellow silhouette shadow -->
+            <path d="M8 10.5a6.5 6.5 0 1 1 13 0c0 6-6 6-6 10a3.5 3.5 0 1 1-7 0 z" fill="#FBC02D" stroke="none" opacity="0.75"/>
+            <!-- Outline -->
+            <path d="M6 8.5a6.5 6.5 0 1 1 13 0c0 6-6 6-6 10a3.5 3.5 0 1 1-7 0"/>
+            <path d="M15 8.5a2.5 2.5 0 0 0-5 0v1a2 2 0 1 1 0 4"/>
+          </svg>
+        </div>
         <div class="dev-title">Exposure Before Explanation</div>
         <div class="dev-body">Learners engage with English sounds and patterns before being expected to understand or analyze them. Meaning emerges through repetition, not instruction.</div>
       </div>
       <div class="dev-card">
-        <div class="dev-icon">🗣️</div>
+        <div class="dev-icon">
+          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <!-- Yellow silhouette shadow -->
+            <g fill="#FBC02D" stroke="none" opacity="0.75">
+              <rect x="11" y="4" width="6" height="11" rx="3"/>
+              <path d="M7 12v2a7 7 0 0 0 14 0v-2 Z"/>
+            </g>
+            <!-- Outline -->
+            <rect x="9" y="2" width="6" height="11" rx="3"/>
+            <path d="M5 10v2a7 7 0 0 0 14 0v-2"/>
+            <line x1="12" y1="19" x2="12" y2="22"/>
+            <line x1="8" y1="22" x2="16" y2="22"/>
+          </svg>
+        </div>
         <div class="dev-title">Imitation Before Analysis</div>
         <div class="dev-body">Speaking begins naturally through imitation and guided practice. Learners develop confidence without the pressure of producing perfect sentences early on.</div>
       </div>
       <div class="dev-card">
-        <div class="dev-icon">🤝</div>
+        <div class="dev-icon">
+          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <!-- Yellow silhouette shadow -->
+            <g fill="#FBC02D" stroke="none" opacity="0.75">
+              <path d="M19 23v-2a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v2 Z"/>
+              <circle cx="11" cy="9" r="4"/>
+            </g>
+            <!-- Outline -->
+            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+            <circle cx="9" cy="7" r="4"/>
+            <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+            <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+          </svg>
+        </div>
         <div class="dev-title">Participation Before Understanding</div>
         <div class="dev-body">Learners are encouraged to participate and respond before full comprehension is achieved. Understanding deepens organically through continued use.</div>
       </div>
@@ -1114,10 +1537,10 @@
 </section>
 
 
-<!-- WHY ETI WORKS -->
+<!-- WHY BEEBLY WORKS -->
 <section id="why">
   <div class="section-inner">
-    <p class="section-tag">Why ETI Works</p>
+    <p class="section-tag">Why Beebly Works</p>
     <h2 class="section-title">Built for real classrooms,<br>real learners</h2>
 
     <div class="why-grid">
@@ -1151,19 +1574,55 @@
 </section>
 
 
+<!-- CURRICULUM -->
+<section id="curriculum">
+  <div class="section-inner">
+    <p class="section-tag">Curriculum</p>
+    <h2 class="section-title">Trusted textbooks,<br>the Beebly way</h2>
+    <p class="section-body">Beebly is a <strong>teaching method</strong> — not a textbook. We apply the Beebly approach to globally proven English series that teachers everywhere already know and trust, unlocking their full potential in the classroom.</p>
+
+    <div class="curriculum-grid">
+      <!-- Children -->
+      <div class="curriculum-card">
+        <div class="curriculum-group">Children</div>
+        <div class="curriculum-subgroup">Kinder – Elementary</div>
+        <div class="curriculum-desc">Phonics-first, action-based English for young learners. The Beebly method turns each unit into playful listening and speaking practice — building natural fluency through repetition, imitation, and joy.</div>
+        <div class="curriculum-textbook"><span class="curriculum-textbook-label">Textbook</span> Let's Go — Oxford University Press</div>
+      </div>
+
+      <!-- Secondary -->
+      <div class="curriculum-card">
+        <div class="curriculum-group">Secondary</div>
+        <div class="curriculum-subgroup">Middle – High School</div>
+        <div class="curriculum-desc">Multi-skills courses written for young adolescents. With the Beebly method, structured lessons become real-world conversation — turning grammar and vocabulary into confident communication.</div>
+        <div class="curriculum-textbook"><span class="curriculum-textbook-label">Textbook</span> Connect — Cambridge University Press</div>
+      </div>
+
+      <!-- Adults -->
+      <div class="curriculum-card">
+        <div class="curriculum-group">Adults</div>
+        <div class="curriculum-subgroup">Beginner – Advanced</div>
+        <div class="curriculum-desc">World-renowned adult English courses used by millions of learners globally. The Beebly method brings the communicative approach to life through everyday conversation and confident, self-directed speaking.</div>
+        <div class="curriculum-textbook"><span class="curriculum-textbook-label">Textbook</span> Interchange — Cambridge University Press</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
 <!-- TEACHER TRAINING -->
 <section id="training">
   <div class="section-inner">
-    <p class="section-tag">ETI Teacher Training Seminar</p>
-    <h2 class="section-title">Effective teaching,<br>without native-level fluency</h2>
+    <p class="section-tag">Beebly Teacher Training Seminar</p>
+    <h2 class="section-title">Hands-on training<br>designed for real classrooms</h2>
 
     <div class="training-grid">
       <div>
         <p class="section-body">
-          While traditional ESL instruction often requires long-term study, extensive textbooks, and advanced language proficiency, ETI teacher training focuses on a more accessible and practical approach to English education.
+          While traditional ESL instruction often requires long-term study, extensive textbooks, and advanced language proficiency, Beebly teacher training focuses on a more accessible and practical approach to English education.
         </p>
         <p class="section-body">
-          ETI materials are designed so that anyone — regardless of age, gender, or educational background — can learn and teach English effectively using minimal equipment, such as a computer and a projector or TV.
+          Beebly materials are designed so that anyone — regardless of age, gender, or educational background — can learn and teach English effectively using minimal equipment, such as a computer and a projector or TV.
         </p>
         <p class="section-body">
           Through carefully designed audio and visual materials, teachers minimize their own pronunciation and instead guide learners to listen to and speak with native-speaker audio input.
@@ -1171,113 +1630,78 @@
       </div>
 
       <div class="training-features">
+        <div class="features-header">
+          <!-- Mini decorative bee next to the title -->
+          <div class="mini-bee inline-bee" aria-hidden="true">
+            <svg viewBox="0 0 120 80" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <clipPath id="miniBee2Clip"><ellipse cx="70" cy="48" rx="34" ry="22"/></clipPath>
+            </defs>
+            <!-- Wings with flap animation -->
+            <ellipse cx="58" cy="22" rx="12" ry="16" fill="white" stroke="#1F1F1F" stroke-width="2.5" transform="rotate(-20 58 22)">
+              <animateTransform attributeName="transform" type="rotate"
+                values="-20 58 22; -30 58 22; -20 58 22"
+                dur="0.4s" repeatCount="indefinite"/>
+            </ellipse>
+            <ellipse cx="75" cy="18" rx="10" ry="14" fill="white" stroke="#1F1F1F" stroke-width="2.5" transform="rotate(12 75 18)">
+              <animateTransform attributeName="transform" type="rotate"
+                values="12 75 18; 22 75 18; 12 75 18"
+                dur="0.4s" repeatCount="indefinite"/>
+            </ellipse>
+            <path d="M36 48 L 28 50 L 36 53 Z" fill="#1F1F1F"/>
+            <ellipse cx="70" cy="48" rx="34" ry="22" fill="#FBC02D" stroke="#1F1F1F" stroke-width="3"/>
+            <g clip-path="url(#miniBee2Clip)">
+              <path d="M45 26 Q 44 48, 45 70 L 50 70 Q 49 48, 50 26 Z" fill="#1F1F1F"/>
+              <path d="M56 26 Q 55 48, 56 70 L 61 70 Q 60 48, 61 26 Z" fill="#1F1F1F"/>
+              <path d="M67 26 Q 66 48, 67 70 L 72 70 Q 71 48, 72 26 Z" fill="#1F1F1F"/>
+            </g>
+            <g stroke="#1F1F1F" stroke-width="2" stroke-linecap="round" fill="none">
+              <path d="M94 36 Q 92 22, 104 14"/>
+              <path d="M100 38 Q 100 26, 112 20"/>
+            </g>
+            <circle cx="104" cy="14" r="2.5" fill="#1F1F1F"/>
+            <circle cx="112" cy="20" r="2.5" fill="#1F1F1F"/>
+            <circle cx="90" cy="44" r="2" fill="#1F1F1F"/>
+          </svg>
+          </div>
+          <h3 class="features-title">What You'll Learn</h3>
+        </div>
+
         <div class="feature-row">
           <div class="feature-icon">✓</div>
-          <div class="feature-text">Designed for non-native English teachers</div>
+          <div class="feature-text"><strong>The 5-step Beebly flow</strong> — Listen, Speak, Listen &amp; Speak, Do, Speak &amp; Do</div>
         </div>
         <div class="feature-row">
           <div class="feature-icon">✓</div>
-          <div class="feature-text">Requires minimal equipment — computer + projector or TV</div>
+          <div class="feature-text"><strong>Audio-based instruction</strong> — Using native-speaker materials in the classroom</div>
         </div>
         <div class="feature-row">
           <div class="feature-icon">✓</div>
-          <div class="feature-text">Emphasizes listening and speaking through native-speaker audio</div>
+          <div class="feature-text"><strong>Imitation-led speaking</strong> — Guiding learners without forcing production</div>
         </div>
         <div class="feature-row">
           <div class="feature-icon">✓</div>
-          <div class="feature-text">Reduces reliance on teacher's own pronunciation</div>
+          <div class="feature-text"><strong>Action-based engagement</strong> — Physical response and participation activities</div>
+        </div>
+        <div class="feature-row">
+          <div class="feature-icon">✓</div>
+          <div class="feature-text"><strong>Lesson adaptation</strong> — Across ages, levels, and classroom contexts</div>
         </div>
       </div>
     </div>
 
-    <div class="training-quote">
-      <!-- Mini decorative bee (opposite direction) -->
-      <div class="mini-bee tl" aria-hidden="true">
-        <svg viewBox="0 0 120 80" xmlns="http://www.w3.org/2000/svg">
-          <defs>
-            <clipPath id="miniBee2Clip"><ellipse cx="70" cy="48" rx="34" ry="22"/></clipPath>
-          </defs>
-          <ellipse cx="58" cy="22" rx="12" ry="16" fill="white" stroke="#1F1F1F" stroke-width="2.5" transform="rotate(-20 58 22)"/>
-          <ellipse cx="75" cy="18" rx="10" ry="14" fill="white" stroke="#1F1F1F" stroke-width="2.5" transform="rotate(12 75 18)"/>
-          <path d="M36 48 L 28 50 L 36 53 Z" fill="#1F1F1F"/>
-          <ellipse cx="70" cy="48" rx="34" ry="22" fill="#FBC02D" stroke="#1F1F1F" stroke-width="3"/>
-          <g clip-path="url(#miniBee2Clip)">
-            <path d="M58 26 Q 56 48, 58 70 L 64 70 Q 62 48, 64 26 Z" fill="#1F1F1F"/>
-            <path d="M74 26 Q 72 48, 74 70 L 80 70 Q 78 48, 80 26 Z" fill="#1F1F1F"/>
-            <path d="M90 26 Q 88 48, 90 70 L 96 70 Q 94 48, 96 26 Z" fill="#1F1F1F"/>
-          </g>
-          <g stroke="#1F1F1F" stroke-width="2" stroke-linecap="round" fill="none">
-            <path d="M94 36 Q 100 22, 104 14"/>
-            <path d="M100 38 Q 108 26, 112 20"/>
-          </g>
-          <circle cx="96" cy="47" r="2" fill="#1F1F1F"/>
-        </svg>
-      </div>
-      <h3>What the Seminar Provides</h3>
-      <div class="tq-grid">
-        <div class="tq-item">
-          <div class="tq-check">✓</div>
-          <div class="tq-text">A clear instructional structure for classroom teaching</div>
-        </div>
-        <div class="tq-item">
-          <div class="tq-check">✓</div>
-          <div class="tq-text">Practical classroom techniques aligned with the ETI flow</div>
-        </div>
-        <div class="tq-item">
-          <div class="tq-check">✓</div>
-          <div class="tq-text">Ready-to-use materials for immediate application</div>
-        </div>
-        <div class="tq-item">
-          <div class="tq-check">✓</div>
-          <div class="tq-text">Media-based instruction using native-speaker audio</div>
-        </div>
-        <div class="tq-item">
-          <div class="tq-check">✓</div>
-          <div class="tq-text">Confidence to teach effectively without native-level fluency</div>
-        </div>
-        <div class="tq-item">
-          <div class="tq-check">✓</div>
-          <div class="tq-text">Applicable across diverse learning contexts and settings</div>
-        </div>
-      </div>
-    </div>
   </div>
 </section>
 
 
-<!-- WHO IT'S FOR -->
-<section id="who">
+<!-- REQUEST INFO CTA (full-bleed yellow section) -->
+<section id="training-cta">
   <div class="section-inner">
-    <p class="section-tag">Who ETI Is For</p>
-    <h2 class="section-title">Designed for diverse<br>teaching contexts</h2>
-
-    <div class="who-grid">
-      <div class="who-card">
-        <div class="who-icon">👩‍🏫</div>
-        <div class="who-title">English Teachers</div>
-        <div class="who-body">Teachers seeking a clear, practical framework for language instruction — native or non-native speakers alike.</div>
-      </div>
-      <div class="who-card">
-        <div class="who-icon">🎓</div>
-        <div class="who-title">Teacher Trainers</div>
-        <div class="who-body">Trainers who need a structured, repeatable model for equipping new instructors quickly and effectively.</div>
-      </div>
-      <div class="who-card">
-        <div class="who-icon">🏫</div>
-        <div class="who-title">Schools &amp; Centers</div>
-        <div class="who-body">Institutions looking for a consistent instructional approach that works across classrooms and programs.</div>
-      </div>
-      <div class="who-card">
-        <div class="who-icon">🧒</div>
-        <div class="who-title">Children's Programs</div>
-        <div class="who-body">Especially effective for young learners — ETI mirrors how children naturally acquire language through listening and doing.</div>
-      </div>
-      <div class="who-card">
-        <div class="who-icon">🌍</div>
-        <div class="who-title">ESL / EFL Environments</div>
-        <div class="who-body">Works in English-as-a-Second or Foreign Language settings, including resource-limited and multilingual contexts.</div>
-      </div>
-    </div>
+    <p class="training-cta-text">Interested in bringing Beebly training to your classroom or school?</p>
+    <a href="mailto:hello@beeblyenglish.com?subject=Beebly%20Teacher%20Training%20Inquiry&amp;body=Hi%20Beebly%20team%2C%0A%0AI'm%20interested%20in%20learning%20more%20about%20the%20Beebly%20Teacher%20Training%20Seminar.%0A%0AName%3A%20%0AOrganization%3A%20%0ALocation%3A%20%0AAdditional%20questions%3A%20%0A%0AThank%20you!" class="duo-btn">
+      Request Info
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+    </a>
   </div>
 </section>
 
@@ -1287,118 +1711,91 @@
   <div class="section-inner">
     <div class="summary-card">
 
-      <!-- ═══ HONEY JAR + BEE ILLUSTRATION ═══ -->
-      <svg class="honey-jar-svg" viewBox="0 0 240 280" xmlns="http://www.w3.org/2000/svg" aria-label="Honey jar with bee">
+      <!-- ═══ HONEY JAR with bee on top ═══ -->
+      <svg class="honey-jar-svg" viewBox="0 0 289.81 311.16" xmlns="http://www.w3.org/2000/svg" aria-label="Honey jar with bee" overflow="visible">
         <defs>
-          <clipPath id="summaryJarInside">
-            <path d="M 72 78
-                     L 168 78
-                     C 178 94, 220 120, 220 182
-                     C 220 238, 174 262, 120 262
-                     C 66 262, 20 238, 20 182
-                     C 20 120, 62 94, 72 78 Z"/>
-          </clipPath>
-          <clipPath id="summaryBeeClip">
-            <ellipse cx="180" cy="40" rx="28" ry="18"/>
-          </clipPath>
+          <style>
+            .hj-shadow { fill: #ede6e6; }
+            .hj-glass  { fill: #fff; stroke: #000; stroke-miterlimit: 10; stroke-width: 4px; }
+            .hj-honey  { fill: #fdcf39; }
+            .hj-bubble { fill: #f7942c; }
+          </style>
         </defs>
-
         <!-- Ground shadow -->
-        <ellipse cx="120" cy="270" rx="92" ry="6" fill="rgba(0,0,0,0.08)"/>
-
-        <!-- ═══ JAR ═══ -->
-        <!-- Jar outline -->
-        <path d="M 68 58
-                 L 172 58
-                 L 172 78
-                 C 184 84, 222 108, 224 182
-                 C 224 242, 178 266, 120 266
-                 C 62 266, 16 242, 16 182
-                 C 18 108, 56 84, 68 78 Z"
-              fill="white"
-              stroke="#1F1F1F" stroke-width="4.5"
-              stroke-linejoin="round"/>
-
-        <!-- Jar lip line -->
-        <path d="M 68 78 L 172 78" stroke="#1F1F1F" stroke-width="3" stroke-linecap="round"/>
-
-        <!-- Honey inside -->
-        <g clip-path="url(#summaryJarInside)">
-          <rect x="0" y="138" width="240" height="200" fill="#FCC737"/>
-          <path d="M0 138 Q 60 132, 120 138 T 240 138 L 240 146 L 0 146 Z" fill="#FBBF24"/>
-
-          <!-- Bubbles left -->
-          <g fill="#F59538" opacity="0.9">
-            <circle cx="55"  cy="182" r="8"/>
-            <circle cx="72"  cy="200" r="4"/>
-            <circle cx="42"  cy="200" r="3"/>
-          </g>
-          <!-- Bubbles right -->
-          <g fill="#F59538" opacity="0.9">
-            <circle cx="180" cy="220" r="7"/>
-            <circle cx="196" cy="236" r="4"/>
-            <circle cx="170" cy="240" r="3"/>
-          </g>
-        </g>
-
-        <!-- Beebly label -->
-        <g transform="translate(120 112)">
-          <rect x="-36" y="-15" width="72" height="30" rx="6"
-                fill="#3FB958" stroke="#1F1F1F" stroke-width="2.5"/>
-          <text text-anchor="middle" dominant-baseline="middle"
-                font-family="Inter, sans-serif" font-size="13" font-weight="800" fill="white"
-                y="1" letter-spacing="0.5">Beebly</text>
-        </g>
-
-        <!-- ═══ TINY BEE flying above jar ═══ -->
+        <ellipse class="hj-shadow" cx="142.7" cy="296.3" rx="122.77" ry="14.86"/>
+        <!-- Glass jar -->
+        <path class="hj-glass" d="M287.81,170.14c0,50.12-25.38,94.27-63.88,120.09-3.03,2.03-6.61,3.07-10.26,3.07H76.15c-3.65,0-7.23-1.04-10.26-3.07C27.38,264.41,2,220.26,2,170.14S26.39,77.61,63.63,51.6h-10.23c-4.45,0-8.06-3.61-8.06-8.06v-1.38c0-4.45,3.61-8.06,8.06-8.06h179.27c4.45,0,8.06,3.61,8.06,8.06v1.38c0,4.45-3.61,8.06-8.06,8.06h-6.48c37.23,26.01,61.62,69.4,61.62,118.54Z"/>
+        <!-- Honey fill -->
+        <path class="hj-honey" d="M272.36,169.44c0,46.53-24.53,87.29-61.25,109.84H78.71c-36.73-22.55-61.25-63.31-61.25-109.84,0-20.86,4.93-40.56,13.68-57.98h227.54c8.75,17.42,13.68,37.12,13.68,57.98Z"/>
+        <!-- Mouth/rim line -->
+        <path d="M198.15,50.29c.78,0,.92,1.12.16,1.31-15.52,3.78-34.45,6-54.86,6s-39.32-2.22-54.84-6c-.76-.19-.62-1.31.16-1.31h109.38Z"/>
+        <!-- Honey bubbles -->
+        <circle class="hj-bubble" cx="224.71" cy="237.35" r="13.55"/>
+        <circle class="hj-bubble" cx="44.97"  cy="154.24" r="10.97"/>
+        <circle class="hj-bubble" cx="200.31" cy="262.88" r="7.41"/>
+        <circle class="hj-bubble" cx="65.11"  cy="132.35" r="7.41"/>
+        <circle class="hj-bubble" cx="120.45" cy="250.45" r="7.41"/>
+        <circle class="hj-bubble" cx="192"    cy="243.81" r="4.81"/>
+        <!-- Honey dipper -->
         <g>
+          <path d="M93.57,179.06c-2.25-1.44-5.24-.78-6.68,1.47-1.44,2.25-.78,5.24,1.47,6.68l50.75,32.46c1.13.72,2.44.92,3.64.65s2.32-.99,3.04-2.12c1.44-2.25.78-5.24-1.47-6.68l-50.75-32.46Z"/>
+          <path d="M107.38,167.81c-2.25-1.44-5.24-.78-6.68,1.47-1.44,2.25-.78,5.24,1.47,6.68l41.35,26.45c1.13.72,2.44.92,3.64.65s2.32-.99,3.04-2.12c1.44-2.25.78-5.24-1.47-6.68l-41.35-26.45Z"/>
+          <path d="M89.15,196.32c-1.12-.72-2.44-.92-3.64-.65-1.21.27-2.32.99-3.04,2.12-1.44,2.25-.78,5.24,1.47,6.68l41.35,26.45c1.13.72,2.44.92,3.64.65s2.32-.99,3.04-2.12c1.44-2.25.78-5.24-1.47-6.68l-41.35-26.45Z"/>
+          <path d="M127.15,160.37c-2.25-1.44-5.24-.78-6.68,1.47-1.44,2.25-.78,5.24,1.47,6.68l20.05,12.83c1.13.72,2.44.92,3.64.65s2.32-.99,3.04-2.12c1.44-2.25.78-5.24-1.47-6.68l-20.05-12.83Z"/>
+          <path d="M108.1,228.53l-14.8-9.47c-1.12-.72-2.44-.91-3.64-.65s-2.32.99-3.04,2.12c-1.44,2.25-.78,5.24,1.47,6.68l14.8,9.47c1.13.72,2.44.92,3.64.65s2.32-.99,3.04-2.12c1.44-2.25.78-5.24-1.47-6.68Z"/>
+          <path d="M238.97.55c-1.62-1.04-3.78-.56-4.82,1.06l-99.38,156.88,10.94,7L245.1,8.61c1.04-1.62.56-3.78-1.06-4.82l-5.07-3.24Z"/>
+        </g>
+
+        <!-- ═══ Small bee flying U-shape with bouncy return ═══ -->
+        <g>
+          <!-- Slow wavy U-shape forward + bouncy return -->
           <animateTransform attributeName="transform" type="translate"
-            values="0 0; 3 -6; 0 0; -3 -4; 0 0" dur="4s" repeatCount="indefinite"/>
+            values="0 0; 25 8; 50 22; 70 14; 90 32; 115 24; 145 36; 165 20; 170 0; 130 -14; 90 6; 40 -14; 0 0"
+            dur="14s" repeatCount="indefinite"/>
+          <g transform="translate(-96, -85) scale(0.8)">
 
-          <!-- Wings -->
-          <ellipse cx="168" cy="22" rx="10" ry="13" fill="white" stroke="#1F1F1F" stroke-width="2"
-                   transform="rotate(-20 168 22)">
-            <animateTransform attributeName="transform" type="rotate"
-              values="-20 168 22; -28 168 22; -20 168 22" dur="0.3s" repeatCount="indefinite"/>
-          </ellipse>
-          <ellipse cx="182" cy="18" rx="9" ry="12" fill="white" stroke="#1F1F1F" stroke-width="2"
-                   transform="rotate(10 182 18)">
-            <animateTransform attributeName="transform" type="rotate"
-              values="10 182 18; 20 182 18; 10 182 18" dur="0.3s" repeatCount="indefinite"/>
-          </ellipse>
-
-          <!-- Stinger -->
-          <path d="M154 40 L 146 42 L 154 45 Z" fill="#1F1F1F"/>
-
-          <!-- Body -->
-          <ellipse cx="180" cy="40" rx="28" ry="18" fill="#FBC02D" stroke="#1F1F1F" stroke-width="2.5"/>
-
-          <!-- Stripes -->
-          <g clip-path="url(#summaryBeeClip)">
-            <path d="M170 22 Q 168 40, 170 58 L 176 58 Q 174 40, 176 22 Z" fill="#1F1F1F"/>
-            <path d="M184 22 Q 182 40, 184 58 L 190 58 Q 188 40, 190 22 Z" fill="#1F1F1F"/>
-            <path d="M198 22 Q 196 40, 198 58 L 204 58 Q 202 40, 204 22 Z" fill="#1F1F1F"/>
+            <!-- Wings -->
+            <ellipse cx="58" cy="22" rx="12" ry="16" fill="white" stroke="#1F1F1F" stroke-width="2.5" transform="rotate(-20 58 22)">
+              <animateTransform attributeName="transform" type="rotate"
+                values="-20 58 22; -30 58 22; -20 58 22"
+                dur="0.4s" repeatCount="indefinite"/>
+            </ellipse>
+            <ellipse cx="75" cy="18" rx="10" ry="14" fill="white" stroke="#1F1F1F" stroke-width="2.5" transform="rotate(12 75 18)">
+              <animateTransform attributeName="transform" type="rotate"
+                values="12 75 18; 22 75 18; 12 75 18"
+                dur="0.4s" repeatCount="indefinite"/>
+            </ellipse>
+            <!-- Stinger -->
+            <path d="M36 48 L 28 50 L 36 53 Z" fill="#1F1F1F"/>
+            <!-- Body -->
+            <ellipse cx="70" cy="48" rx="34" ry="22" fill="#FBC02D" stroke="#1F1F1F" stroke-width="3"/>
+            <!-- Stripes (toward tail) -->
+            <g clip-path="url(#miniBee1Clip)">
+              <path d="M45 26 Q 44 48, 45 70 L 50 70 Q 49 48, 50 26 Z" fill="#1F1F1F"/>
+              <path d="M56 26 Q 55 48, 56 70 L 61 70 Q 60 48, 61 26 Z" fill="#1F1F1F"/>
+              <path d="M67 26 Q 66 48, 67 70 L 72 70 Q 71 48, 72 26 Z" fill="#1F1F1F"/>
+            </g>
+            <!-- Antennae -->
+            <g stroke="#1F1F1F" stroke-width="2" stroke-linecap="round" fill="none">
+              <path d="M94 36 Q 92 22, 104 14"/>
+              <path d="M100 38 Q 100 26, 112 20"/>
+            </g>
+            <circle cx="104" cy="14" r="2.5" fill="#1F1F1F"/>
+            <circle cx="112" cy="20" r="2.5" fill="#1F1F1F"/>
+            <!-- Eye -->
+            <circle cx="90" cy="44" r="2" fill="#1F1F1F"/>
           </g>
-
-          <!-- Antennae -->
-          <g stroke="#1F1F1F" stroke-width="1.8" stroke-linecap="round" fill="none">
-            <path d="M200 30 Q 206 20, 210 14"/>
-            <path d="M204 32 Q 212 22, 216 18"/>
-          </g>
-
-          <!-- Eye -->
-          <circle cx="202" cy="40" r="1.8" fill="#1F1F1F"/>
         </g>
       </svg>
 
-      <p class="section-tag" style="margin-bottom: 8px;">ETI in One Sentence</p>
+      <p class="section-tag" style="margin-bottom: 8px;">Beebly in One Sentence</p>
       <blockquote class="summary-quote">
-        "ETI is an English teaching framework that guides learners from listening and imitation to confident, meaningful language use."
+        "Beebly is an English teaching program that guides learners from listening and imitation to confident, meaningful language use."
       </blockquote>
-      <p class="summary-attr">— English Teaching Institute</p>
+      <p class="summary-attr">— The Beebly Way</p>
 
       <div class="summary-cta">
-        <a href="#overview" class="duo-btn">Start Learning</a>
+        <a href="#curriculum" class="duo-btn">Explore Curriculum</a>
         <a href="#training" class="duo-btn outline">Train Teachers</a>
       </div>
     </div>
@@ -1408,17 +1805,17 @@
 
 <!-- FOOTER -->
 <footer>
-  <div class="footer-logo">B</div>
-  <div class="footer-name">Beebly</div>
-  <div class="footer-sub">Lovely English, powered by ETI (English Teaching Institute) — for all ages, levels, and learning environments.</div>
+  <div class="footer-logo"><img src="beebly_logo_bk.png" alt="Beebly logo"/></div>
+  <div class="footer-name">Beebly <span class="nav-name-sub">English</span></div>
+  <div class="footer-sub">Where English buzzes — for all ages, levels, and learning environments.</div>
   <div class="footer-links">
     <a href="#overview">Overview</a>
-    <a href="#flow">Flow</a>
-    <a href="#training">Training</a>
-    <a href="#why">Why ETI</a>
     <a href="#who">Who</a>
+    <a href="#flow">Flow</a>
+    <a href="#why">Why Beebly</a>
+    <a href="#training">Training</a>
   </div>
-  <div class="footer-copy">© 2026 Beebly · Lovely English ♡</div>
+  <div class="footer-copy">© 2026 Beebly English · Where English buzzes ♡</div>
 </footer>
 
 </body>
