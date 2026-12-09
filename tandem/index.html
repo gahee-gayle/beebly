@@ -389,7 +389,7 @@ function renderGrowth(){
     <section class="panel tile"><p class="label">Average Score</p><div class="big">${avg??"–"}</div><p class="meta">${last.length?"Last "+last.length+" scores":"No scores yet"}</p></section>
     <section class="panel tile"><p class="label">Latest Change</p><div class="big" style="color:${change>0?"var(--green-ink)":change<0?"var(--red)":"inherit"}">${change===null?"–":(change>0?"+":"")+change}</div><p class="meta">${change===null?"Needs two scores":"Since the previous score"}</p></section>
   </div>
-  <section class="panel"><p class="label">Score Over Time</p>${sc.length?`<div class="fig"><svg id="chart" role="img" aria-label="Scores: ${esc(sc.map(s=>shortDate(s.k)+" "+s.v).join(", "))}"></svg></div>`:`<p class="empty">Scores appear here after the first assessment.</p>`}</section>
+  <section class="panel"><p class="label">Test Scores Over Time</p>${sc.length?`<div class="fig"><svg id="chart" role="img" aria-label="Scores: ${esc(sc.map(s=>shortDate(s.k)+" "+s.v).join(", "))}"></svg></div>`:`<p class="empty">Scores appear here after the first assessment.</p>`}</section>
   <section class="panel"><p class="label">Feedback History</p>${fb.length?`<table class="hist"><thead><tr><th>Date</th><th>Lesson</th><th class="c3">Feedback</th><th style="text-align:right">Score</th></tr></thead><tbody>${fb.map(k=>`<tr><td style="white-space:nowrap"><button type="button" data-k="${k}">${shortDate(k)}</button></td><td>${esc(L[k].title)}</td><td class="c3">${esc(L[k].feedback)}</td><td class="n">${esc(L[k].score||"–")}</td></tr>`).join("")}</tbody></table>`:`<p class="empty">No feedback yet.</p>`}</section>`;
   if(ro){ro.disconnect();ro=null}
   const s=$("chart");if(!s)return;
