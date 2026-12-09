@@ -246,10 +246,15 @@ $("who").onchange=e=>{
 };
 
 function inviteStudent(){
-  const code=Array.from(crypto.getRandomValues(new Uint8Array(9)),b=>"abcdefghjkmnpqrstuvwxyz23456789"[b%31]).join("");
-  const link=location.origin+location.pathname+"?invite="+code;
-  F.setDoc(F.doc(db,"invites",code),{used:false,created:new Date().toISOString()}).catch(fail);
-  edit("Invite a student",[["i","Send this link to one student. They open it, choose their own username and password, and appear in your student list. Each link works once.","info"],["link","Invite link","text",link,1,' readonly']],
+  edit("Invite a student",[["name","Student name (shown in your list)","text",""]],({name})=>{
+    commitKey=null;
+    const code=Array.from(crypto.getRandomValues(new Uint8Array(9)),b=>"abcdefghjkmnpqrstuvwxyz23456789"[b%31]).join("");
+    const link=location.origin+location.pathname+"?invite="+code;
+    F.setDoc(F.doc(db,"invites",code),{name,used:false,created:new Date().toISOString()}).then(()=>setTimeout(()=>showInvite(name,link),0)).catch(fail);
+  },null,"Create link");
+}
+function showInvite(name,link){
+  edit("Invite link for "+name,[["i","Send this link to "+name+". They open it, choose a username and password, and appear in your student list as "+name+". Each link works once.","info"],["link","Invite link","text",link,1,' readonly']],
     (v,f)=>{commitKey=null;const t=f.elements.link;t.select();
       const done=()=>announce("Link copied");
       if(navigator.clipboard)navigator.clipboard.writeText(link).then(done,()=>{try{document.execCommand("copy");done()}catch(e){}});else{try{document.execCommand("copy");done()}catch(e){}}
@@ -414,13 +419,14 @@ $("t-students").onclick=()=>{tab="students";render()};
 let armedDel=null;
 function renderStudents(){
   $("v-students").innerHTML=`<section class="panel"><div class="card-head"><p class="label">Students (${S.students.length})</p><span><button type="button" class="primary" data-s="invite">✉ Invite student</button> <button type="button" data-s="add">＋ Add manually</button></span></div>
-  ${S.students.length?`<table class="hist"><thead><tr><th>Name</th><th>Username</th><th class="c3">Lessons</th><th></th></tr></thead><tbody>${S.students.map(s=>`<tr><td><button type="button" data-open="${esc(s.id)}">${esc(s.name)}</button></td><td>${esc(s.username||"")}</td><td class="c3">${S.lessons[s.id]?Object.keys(S.lessons[s.id]).length:"–"}</td><td class="n"><button type="button" class="danger${armedDel===s.id?" armed":""}" data-del="${esc(s.id)}">${armedDel===s.id?"Tap again to delete":"Delete"}</button></td></tr>`).join("")}</tbody></table>
+  ${S.students.length?`<table class="hist"><thead><tr><th>Name</th><th>Username</th><th class="c3">Lessons</th><th></th></tr></thead><tbody>${S.students.map(s=>`<tr><td><button type="button" data-open="${esc(s.id)}">${esc(s.name)}</button></td><td>${esc(s.username||"")}</td><td class="c3">${S.lessons[s.id]?Object.keys(S.lessons[s.id]).length:"–"}</td><td class="n"><button type="button" data-ren="${esc(s.id)}">Rename</button> <button type="button" class="danger${armedDel===s.id?" armed":""}" data-del="${esc(s.id)}">${armedDel===s.id?"Tap again to delete":"Delete"}</button></td></tr>`).join("")}</tbody></table>
   <p class="meta" style="margin-top:12px">Deleting removes the student and all their lessons. Their login stops working in this app.</p>`:`<p class="empty" style="margin-top:12px">No students yet. Send an invite link to get started.</p>`}</section>`;
 }
 $("v-students").onclick=e=>{
   const t=e.target.closest("button");if(!t)return;
   if(t.dataset.s==="invite")return inviteStudent();
   if(t.dataset.s==="add")return addStudent();
+  if(t.dataset.ren){const st=S.students.find(x=>x.id===t.dataset.ren);if(st)edit("Rename student",[["name","Student name","text",st.name]],({name})=>{commitKey=null;st.name=name;F.updateDoc(F.doc(db,"students",st.id),{name}).catch(fail)});return}
   if(t.dataset.open){S.current=t.dataset.open;tab="lessons";watchLessons();return}
   const id=t.dataset.del;if(!id)return;
   if(armedDel!==id){armedDel=id;renderStudents();return}
@@ -443,10 +449,10 @@ function watchLessons(){
     S.lessons[sid]=L;render();
   },e=>{console.error(e);announce("Could not load lessons.")});
 }
-let loginRole="student",inviteCode=new URLSearchParams(location.search).get("invite"),signupMode=false;
+let inviteName="",loginRole="student",inviteCode=new URLSearchParams(location.search).get("invite"),signupMode=false;
 function setSignup(on){
-  signupMode=on;$("l-roles").hidden=on;$("l-namewrap").hidden=!on;$("l-name").required=on;$("l-switch").hidden=!on;
-  $("l-head").hidden=!on;$("l-head").textContent="You are invited! Create your student login.";
+  signupMode=on;$("l-roles").hidden=on;$("l-namewrap").hidden=true;$("l-name").required=false;$("l-switch").hidden=!on;
+  $("l-head").hidden=!on;$("l-head").textContent=inviteName?"Welcome, "+inviteName+"! Choose a username and password.":"You are invited! Choose a username and password.";
   $("l-go").textContent=on?"Create account":"Sign in";$("l-pw").autocomplete=on?"new-password":"current-password";$("l-pw").minLength=on?6:0;
   if(!on){setLoginRole("student");$("l-head").hidden=true}
 }
@@ -455,12 +461,12 @@ function setLoginRole(r){loginRole=r;$("l-teacher").setAttribute("aria-pressed",
 $("l-teacher").onclick=()=>setLoginRole("teacher");
 $("l-student").onclick=()=>setLoginRole("student");
 setLoginRole("student");
-if(inviteCode)F.getDoc(F.doc(db,"invites",inviteCode)).then(d=>{if(d.exists()&&!d.data().used)setSignup(true);else{$("l-err").textContent="This invite link was already used or is not valid. Ask your teacher for a new one."}}).catch(()=>{});
+if(inviteCode)F.getDoc(F.doc(db,"invites",inviteCode)).then(d=>{if(d.exists()&&!d.data().used){inviteName=d.data().name||"";setSignup(true)}else{$("l-err").textContent="This invite link was already used or is not valid. Ask your teacher for a new one."}}).catch(()=>{});
 $("loginform").addEventListener("submit",async e=>{
   e.preventDefault();
   const pw=$("l-pw").value,btn=$("l-go");$("l-err").textContent="";
   if(signupMode){
-    const uname=$("l-user").value.trim().toLowerCase(),name=$("l-name").value.trim();
+    const uname=$("l-user").value.trim().toLowerCase(),name=inviteName||uname;
     if(!/^[a-z0-9_.]{3,30}$/.test(uname)){$("l-err").textContent="Username: 3 to 30 letters, numbers, dot or _.";return}
     btn.disabled=true;btn.textContent="Creating…";signingUp=true;
     try{
