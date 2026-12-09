@@ -113,6 +113,11 @@ textarea{min-height:100px;resize:vertical}
 .signed{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--muted)}
 .signed button{min-height:36px;padding:6px 12px}
 .blank{padding:40px 10px;text-align:center;color:var(--muted)}
+.back{border:0;background:none;color:var(--blue);padding:0;min-height:36px;margin-bottom:6px;font-size:15px}.back:hover{background:none;text-decoration:underline}
+.roster{display:grid;gap:10px;margin-top:14px}
+.srow{display:flex;align-items:center;gap:12px;padding:14px 16px;background:var(--card);border:1px solid var(--line);border-radius:13px;flex-wrap:wrap}
+.srow .open{flex:1;text-align:left;border:0;background:none;padding:0;min-height:44px;font-size:17px}.srow .open:hover{background:none;color:var(--blue)}
+.srow .open small{display:block;font-size:13px;color:var(--muted);font-weight:400}
 @media(max-width:780px){.layout{grid-template-columns:1fr}.detail,.panel{padding:17px}}
 @media(max-width:600px){.bar{flex-direction:column;align-items:stretch}.controls{flex-direction:column;align-items:stretch}.seg button{flex:1}.hist{font-size:14px}.hist .c3{display:none}}
 </style>
@@ -128,7 +133,7 @@ textarea{min-height:100px;resize:vertical}
 </div></header>
 <main>
   <section class="hero">
-    <div><h1 id="hero"></h1><p>Lessons, homework and feedback in one shared space.</p></div>
+    <div><button type="button" id="back" class="back" hidden>← All students</button><h1 id="hero"></h1><p id="herosub"></p></div>
     <div class="seg" aria-label="Page"><button id="t-lessons" aria-pressed="true">Lessons</button><button id="t-growth" aria-pressed="false">Growth</button><button id="t-students" aria-pressed="false" hidden>Students</button></div>
   </section>
   <p class="demo" id="syncline">Connecting…</p>
@@ -392,35 +397,34 @@ $("v-growth").onclick=e=>{const b=e.target.closest("[data-k]");if(b)select(b.dat
 
 /* ---------- render ---------- */
 function render(){
-  const none0=!student().id;
-  $("r-teacher").parentElement.hidden=!isT||none0;$("who").hidden=!isT||none0;$("t-students").hidden=!isT;
-  $("hero").innerHTML=isT&&tab==="students"?`Your <span>students</span>`:none0?(isT?`Welcome, <span>Teacher</span>`:`Welcome`):`<span>${esc(student().name)}</span>’s lesson space`;
+  if(isT&&!student().id)tab="students";
+  if(!isT&&tab==="students")tab="lessons";
+  const roster=isT&&tab==="students",none=!student().id;
+  $("who").hidden=true;$("t-students").hidden=true;
+  $("r-teacher").parentElement.hidden=!isT||roster;
+  $("back").hidden=!isT||roster;
+  $("t-lessons").parentElement.hidden=roster||none;
   $("whoami").textContent=isT?"Teacher":student().name;
-  const none=!student().id;
-  $("syncline").textContent=none?"":"Saved online. Changes show on every device you sign in to.";
-  if(none&&!(isT&&tab==="students")){renderWho();
-    $("v-lessons").hidden=true;$("v-growth").hidden=false;
-    $("v-growth").innerHTML=`<section class="panel blank">${isT?`<h2>Add your first student</h2><p>Send an invite link, and the student creates their own login.</p><button type="button" class="primary" id="first-add">✉ Invite student</button> <button type="button" id="first-add2">＋ Add manually</button>`:`<h2>No lesson space yet</h2><p>Ask your teacher to check your account.</p>`}</section>`;
-    const b=$("first-add");if(b)b.onclick=inviteStudent;const b2=$("first-add2");if(b2)b2.onclick=addStudent;return}
+  $("hero").innerHTML=roster?`My <span>students</span>`:none?`Welcome`:`<span>${esc(student().name)}</span>’s lesson space`;
+  $("herosub").textContent=roster?"Choose a student to open their lessons, or invite a new student.":"Lessons, homework and feedback in one shared space.";
+  $("syncline").textContent=none&&!isT?"":"Saved online. Changes show on every device you sign in to.";
+  $("v-lessons").hidden=roster||none||tab!=="lessons";$("v-growth").hidden=roster||tab!=="growth"&&!none;$("v-students").hidden=!roster;
+  if(roster){renderStudents();return}
+  if(none){$("v-growth").innerHTML=`<section class="panel blank"><h2>No lesson space yet</h2><p>Ask your teacher to check your account.</p></section>`;return}
   $("r-teacher").setAttribute("aria-pressed",teacher());$("r-student").setAttribute("aria-pressed",!teacher());
-  if(tab==="students"&&!isT)tab="lessons";
-  $("t-students").hidden=!isT;
-  $("t-lessons").setAttribute("aria-pressed",tab==="lessons");$("t-growth").setAttribute("aria-pressed",tab==="growth");$("t-students").setAttribute("aria-pressed",tab==="students");
-  $("v-lessons").hidden=tab!=="lessons";$("v-growth").hidden=tab!=="growth";$("v-students").hidden=tab!=="students";
-  if(tab==="students"){renderWho();renderStudents();return}
-  renderWho();
+  $("t-lessons").setAttribute("aria-pressed",tab==="lessons");$("t-growth").setAttribute("aria-pressed",tab==="growth");
   if(tab==="lessons"){renderCalendar();renderLesson()}else renderGrowth();
 }
 $("r-teacher").onclick=()=>{role="teacher";render()};
 $("r-student").onclick=()=>{role="student";render()};
 $("t-lessons").onclick=()=>{tab="lessons";render()};
 $("t-growth").onclick=()=>{tab="growth";render()};
-$("t-students").onclick=()=>{tab="students";render()};
+$("back").onclick=()=>{tab="students";render()};
 let armedDel=null;
 function renderStudents(){
-  $("v-students").innerHTML=`<section class="panel"><div class="card-head"><p class="label">Students (${S.students.length})</p><span><button type="button" class="primary" data-s="invite">✉ Invite student</button> <button type="button" data-s="add">＋ Add manually</button></span></div>
-  ${S.students.length?`<table class="hist"><thead><tr><th>Name</th><th>Username</th><th class="c3">Lessons</th><th></th></tr></thead><tbody>${S.students.map(s=>`<tr><td><button type="button" data-open="${esc(s.id)}">${esc(s.name)}</button></td><td>${esc(s.username||"")}</td><td class="c3">${S.lessons[s.id]?Object.keys(S.lessons[s.id]).length:"–"}</td><td class="n"><button type="button" data-ren="${esc(s.id)}">Rename</button> <button type="button" class="danger${armedDel===s.id?" armed":""}" data-del="${esc(s.id)}">${armedDel===s.id?"Tap again to delete":"Delete"}</button></td></tr>`).join("")}</tbody></table>
-  <p class="meta" style="margin-top:12px">Deleting removes the student and all their lessons. Their login stops working in this app.</p>`:`<p class="empty" style="margin-top:12px">No students yet. Send an invite link to get started.</p>`}</section>`;
+  $("v-students").innerHTML=`<section class="panel"><div class="card-head"><p class="label">${S.students.length} student${S.students.length===1?"":"s"}</p><span><button type="button" class="primary" data-s="invite">✉ Invite student</button> <button type="button" data-s="add">＋ Add manually</button></span></div>
+  ${S.students.length?`<div class="roster">${S.students.map(s=>`<div class="srow"><button type="button" class="open" data-open="${esc(s.id)}">${esc(s.name)}<small>${esc(s.username?"@"+s.username:"")}</small></button><button type="button" data-open="${esc(s.id)}" class="primary">Open</button><button type="button" data-ren="${esc(s.id)}">Rename</button><button type="button" class="danger${armedDel===s.id?" armed":""}" data-del="${esc(s.id)}" style="margin:0">${armedDel===s.id?"Tap again to delete":"Delete"}</button></div>`).join("")}</div>
+  <p class="meta" style="margin-top:12px">Deleting removes the student and all their lessons.</p>`:`<div class="blank"><h2>Add your first student</h2><p>Type the student’s name, then send them the invite link. They choose their own username and password.</p></div>`}</section>`;
 }
 $("v-students").onclick=e=>{
   const t=e.target.closest("button");if(!t)return;
@@ -473,7 +477,7 @@ $("loginform").addEventListener("submit",async e=>{
       const c=await F.createUserWithEmailAndPassword(auth,uname+"@"+STUDENT_DOMAIN,pw);
       await F.setDoc(F.doc(db,"students",c.user.uid),{name,username:uname,invite:inviteCode});
       await F.updateDoc(F.doc(db,"invites",inviteCode),{used:true,usedBy:c.user.uid});
-      history.replaceState(null,"",location.pathname);signupMode=false;
+      history.replaceState(null,"",location.pathname);setSignup(false);
     }catch(err){console.error(err);
       $("l-err").textContent=err.code==="auth/email-already-in-use"?"That username is taken. Try another.":err.code==="auth/weak-password"?"Password must be at least 6 characters.":"Could not create the account. The link may be used already.";
       if(auth.currentUser&&err.code&&!err.code.startsWith("auth/"))await F.signOut(auth);
@@ -504,7 +508,7 @@ function startSession(u){
   $("login").hidden=!!u;
   if(!u)return;
   $("l-pw").value="";
-  isT=u.email===TEACHER_EMAIL;role=isT?"teacher":"student";
+  isT=u.email===TEACHER_EMAIL;role=isT?"teacher":"student";tab=isT?"students":"lessons";
   if(isT){
     unStudents=F.onSnapshot(F.collection(db,"students"),q=>{
       S.students=q.docs.map(d=>Object.assign({id:d.id},d.data())).sort((a,b)=>String(a.name).localeCompare(String(b.name)));
