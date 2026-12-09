@@ -117,6 +117,7 @@ textarea{min-height:100px;resize:vertical}
 .roster{display:grid;gap:10px;margin-top:14px}
 .srow{display:flex;align-items:center;gap:12px;padding:14px 16px;background:var(--card);border:1px solid var(--line);border-radius:13px;flex-wrap:wrap}
 .srow .open{flex:1;text-align:left;border:0;background:none;padding:0;min-height:44px;font-size:17px}.srow .open:hover{background:none;color:var(--blue)}
+.invbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:10px 0 0}.invbar span,.pending{color:#9a6a00;font-weight:600;font-size:14px}
 .srow .open small{display:block;font-size:13px;color:var(--muted);font-weight:400}
 @media(max-width:780px){.layout{grid-template-columns:1fr}.detail,.panel{padding:17px}}
 @media(max-width:600px){.bar{flex-direction:column;align-items:stretch}.controls{flex-direction:column;align-items:stretch}.seg button{flex:1}.hist{font-size:14px}.hist .c3{display:none}}
@@ -133,7 +134,7 @@ textarea{min-height:100px;resize:vertical}
 </div></header>
 <main>
   <section class="hero">
-    <div><button type="button" id="back" class="back" hidden>← All students</button><h1 id="hero"></h1><p id="herosub"></p></div>
+    <div><button type="button" id="back" class="back" hidden>← All students</button><h1 id="hero"></h1><p id="herosub"></p><p id="invbar" class="invbar" hidden><span>Not joined yet</span><button type="button" id="invbtn" class="primary">✉ Send invite link</button></p></div>
     <div class="seg" aria-label="Page"><button id="t-lessons" aria-pressed="true">Lessons</button><button id="t-growth" aria-pressed="false">Growth</button><button id="t-students" aria-pressed="false" hidden>Students</button></div>
   </section>
   <p class="demo" id="syncline">Connecting…</p>
@@ -251,15 +252,17 @@ $("who").onchange=e=>{
 };
 
 function inviteStudent(){
-  edit("Invite a student",[["name","Student name (shown in your list)","text",""]],({name})=>{
+  edit("New student",[["name","Student name","text",""],["i","This makes the student’s lesson space now. Send them the invite link from their page whenever you like.","info"]],({name})=>{
     commitKey=null;
     const code=Array.from(crypto.getRandomValues(new Uint8Array(9)),b=>"abcdefghjkmnpqrstuvwxyz23456789"[b%31]).join("");
-    const link=location.origin+location.pathname+"?invite="+code;
-    F.setDoc(F.doc(db,"invites",code),{name,used:false,created:new Date().toISOString()}).then(()=>setTimeout(()=>showInvite(name,link),0)).catch(fail);
-  },null,"Create link");
+    const created=new Date().toISOString();
+    F.setDoc(F.doc(db,"invites",code),{name,used:false,page:true,created})
+      .then(()=>F.setDoc(F.doc(db,"students",code),{name,invite:code,created}))
+      .then(()=>{S.current=code;tab="lessons";watchLessons();announce(name+"’s page is ready")}).catch(fail);
+  },null,"Create page");
 }
 function showInvite(name,link){
-  edit("Invite link for "+name,[["i","Send this link to "+name+". They open it, choose a username and password, and appear in your student list as "+name+". Each link works once.","info"],["link","Invite link","text",link,1,' readonly']],
+  edit("Invite link for "+name,[["i","Send this link to "+name+". They open it and choose a username and password. Their account joins the lesson space you already made for "+name+", with all its lessons. Each link works once.","info"],["link","Invite link","text",link,1,' readonly']],
     (v,f)=>{commitKey=null;const t=f.elements.link;t.select();
       const done=()=>announce("Link copied");
       if(navigator.clipboard)navigator.clipboard.writeText(link).then(done,()=>{try{document.execCommand("copy");done()}catch(e){}});else{try{document.execCommand("copy");done()}catch(e){}}
@@ -403,10 +406,11 @@ function render(){
   $("who").hidden=true;$("t-students").hidden=true;
   $("r-teacher").parentElement.hidden=!isT||roster;
   $("back").hidden=!isT||roster;
+  $("invbar").hidden=!isT||roster||none||!!student().username;
   $("t-lessons").parentElement.hidden=roster||none;
   $("whoami").textContent=isT?"Teacher":student().name;
   $("hero").innerHTML=roster?`My <span>students</span>`:none?`Welcome`:`<span>${esc(student().name)}</span>’s lesson space`;
-  $("herosub").textContent=roster?"Choose a student to open their lessons, or invite a new student.":"Lessons, homework and feedback in one shared space.";
+  $("herosub").textContent=roster?"Choose a student to open their lessons, or add a new student.":"Lessons, homework and feedback in one shared space.";
   $("syncline").textContent=none&&!isT?"":"Saved online. Changes show on every device you sign in to.";
   $("v-lessons").hidden=roster||none||tab!=="lessons";$("v-growth").hidden=roster||tab!=="growth"&&!none;$("v-students").hidden=!roster;
   if(roster){renderStudents();return}
@@ -420,22 +424,24 @@ $("r-student").onclick=()=>{role="student";render()};
 $("t-lessons").onclick=()=>{tab="lessons";render()};
 $("t-growth").onclick=()=>{tab="growth";render()};
 $("back").onclick=()=>{tab="students";render()};
+$("invbtn").onclick=()=>{const st=student();showInvite(st.name,location.origin+location.pathname+"?invite="+(st.invite||st.id))};
 let armedDel=null;
 function renderStudents(){
-  $("v-students").innerHTML=`<section class="panel"><div class="card-head"><p class="label">${S.students.length} student${S.students.length===1?"":"s"}</p><span><button type="button" class="primary" data-s="invite">✉ Invite student</button> <button type="button" data-s="add">＋ Add manually</button></span></div>
-  ${S.students.length?`<div class="roster">${S.students.map(s=>`<div class="srow"><button type="button" class="open" data-open="${esc(s.id)}">${esc(s.name)}<small>${esc(s.username?"@"+s.username:"")}</small></button><button type="button" data-open="${esc(s.id)}" class="primary">Open</button><button type="button" data-ren="${esc(s.id)}">Rename</button><button type="button" class="danger${armedDel===s.id?" armed":""}" data-del="${esc(s.id)}" style="margin:0">${armedDel===s.id?"Tap again to delete":"Delete"}</button></div>`).join("")}</div>
-  <p class="meta" style="margin-top:12px">Deleting removes the student and all their lessons.</p>`:`<div class="blank"><h2>Add your first student</h2><p>Type the student’s name, then send them the invite link. They choose their own username and password.</p></div>`}</section>`;
+  $("v-students").innerHTML=`<section class="panel"><div class="card-head"><p class="label">${S.students.length} student${S.students.length===1?"":"s"}</p><span><button type="button" class="primary" data-s="invite">＋ New student</button></span></div>
+  ${S.students.length?`<div class="roster">${S.students.map(s=>`<div class="srow"><button type="button" class="open" data-open="${esc(s.id)}">${esc(s.name)}<small>${s.username?esc("@"+s.username):`<span class="pending">Invited · not joined yet</span>`}</small></button><button type="button" data-open="${esc(s.id)}" class="primary">Open</button><button type="button" data-ren="${esc(s.id)}">Rename</button><button type="button" class="danger${armedDel===s.id?" armed":""}" data-del="${esc(s.id)}" style="margin:0">${armedDel===s.id?"Tap again to delete":"Delete"}</button></div>`).join("")}</div>
+  <p class="meta" style="margin-top:12px">Deleting removes the student and all their lessons.</p>`:`<div class="blank"><h2>Add your first student</h2><p>Type the student’s name. Their lesson space is ready right away, so you can plan lessons and homework. Send them the invite link whenever you like.</p></div>`}</section>`;
 }
 $("v-students").onclick=e=>{
   const t=e.target.closest("button");if(!t)return;
   if(t.dataset.s==="invite")return inviteStudent();
   if(t.dataset.s==="add")return addStudent();
   if(t.dataset.ren){const st=S.students.find(x=>x.id===t.dataset.ren);if(st)edit("Rename student",[["name","Student name","text",st.name]],({name})=>{commitKey=null;st.name=name;F.updateDoc(F.doc(db,"students",st.id),{name}).catch(fail)});return}
+  if(t.dataset.link){const st=S.students.find(x=>x.id===t.dataset.link);if(st)showInvite(st.name,location.origin+location.pathname+"?invite="+(st.invite||st.id));return}
   if(t.dataset.open){S.current=t.dataset.open;tab="lessons";watchLessons();return}
   const id=t.dataset.del;if(!id)return;
   if(armedDel!==id){armedDel=id;renderStudents();return}
   armedDel=null;
-  F.getDocs(F.collection(db,"students",id,"lessons")).then(q=>Promise.all(q.docs.map(d=>F.deleteDoc(d.ref)))).then(()=>F.deleteDoc(F.doc(db,"students",id))).then(()=>announce("Student deleted")).catch(fail);
+  F.getDocs(F.collection(db,"students",id,"lessons")).then(q=>Promise.all(q.docs.map(d=>F.deleteDoc(d.ref)))).then(()=>F.deleteDoc(F.doc(db,"students",id))).then(()=>{const inv=(S.students.find(x=>x.id===id)||{}).invite;return inv&&F.deleteDoc(F.doc(db,"invites",inv)).catch(()=>{})}).then(()=>announce("Student deleted")).catch(fail);
   if(S.current===id)S.current=null;
 };
 
@@ -465,7 +471,8 @@ function setLoginRole(r){loginRole=r;$("l-teacher").setAttribute("aria-pressed",
 $("l-teacher").onclick=()=>setLoginRole("teacher");
 $("l-student").onclick=()=>setLoginRole("student");
 setLoginRole("student");
-if(inviteCode)F.getDoc(F.doc(db,"invites",inviteCode)).then(d=>{if(d.exists()&&!d.data().used){inviteName=d.data().name||"";setSignup(true)}else{$("l-err").textContent="This invite link was already used or is not valid. Ask your teacher for a new one."}}).catch(()=>{});
+let invitePage=false;
+if(inviteCode)F.getDoc(F.doc(db,"invites",inviteCode)).then(d=>{if(d.exists()&&!d.data().used){inviteName=d.data().name||"";invitePage=!!d.data().page;setSignup(true)}else{$("l-err").textContent="This invite link was already used or is not valid. Ask your teacher for a new one."}}).catch(()=>{});
 $("loginform").addEventListener("submit",async e=>{
   e.preventDefault();
   const pw=$("l-pw").value,btn=$("l-go");$("l-err").textContent="";
@@ -475,7 +482,8 @@ $("loginform").addEventListener("submit",async e=>{
     btn.disabled=true;btn.textContent="Creating…";signingUp=true;
     try{
       const c=await F.createUserWithEmailAndPassword(auth,uname+"@"+STUDENT_DOMAIN,pw);
-      await F.setDoc(F.doc(db,"students",c.user.uid),{name,username:uname,invite:inviteCode});
+      if(invitePage)await F.updateDoc(F.doc(db,"students",inviteCode),{uid:c.user.uid,username:uname});
+      else await F.setDoc(F.doc(db,"students",c.user.uid),{name,username:uname,invite:inviteCode});
       await F.updateDoc(F.doc(db,"invites",inviteCode),{used:true,usedBy:c.user.uid});
       history.replaceState(null,"",location.pathname);setSignup(false);
     }catch(err){console.error(err);
@@ -516,10 +524,13 @@ function startSession(u){
       if(!keep){S.current=S.students[0]?.id||null;watchLessons()}else render();
     },e=>{console.error(e);$("syncline").textContent="Could not load students. Check the database rules."});
   }else{
-    unMe=F.onSnapshot(F.doc(db,"students",u.uid),d=>{
-      S.students=d.exists()?[Object.assign({id:u.uid},d.data())]:[];S.current=d.exists()?u.uid:null;
-      if(d.exists()&&!unLessons)watchLessons();else render();
-    },e=>{console.error(e);render()});
+    let own=null,joined=null;
+    const apply=()=>{const s=own||joined;const had=S.current;
+      S.students=s?[s]:[];S.current=s?s.id:null;
+      if(s&&(!unLessons||had!==s.id)){if(unLessons){unLessons();unLessons=null}watchLessons()}else render()};
+    const u1=F.onSnapshot(F.doc(db,"students",u.uid),d=>{own=d.exists()?Object.assign({id:u.uid},d.data()):null;apply()},e=>{console.error(e);render()});
+    const u2=F.onSnapshot(F.query(F.collection(db,"students"),F.where("uid","==",u.uid)),q=>{const d=q.docs[0];joined=d?Object.assign({id:d.id},d.data()):null;apply()},e=>{console.error(e);render()});
+    unMe=()=>{u1();u2()};
   }
   render();
 }
