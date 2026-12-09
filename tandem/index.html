@@ -417,9 +417,11 @@ $("loginform").addEventListener("submit",async e=>{
   const email=loginRole==="teacher"?TEACHER_EMAIL:$("l-user").value.trim().toLowerCase()+"@"+STUDENT_DOMAIN;
   try{await F.signInWithEmailAndPassword(auth,email,pw)}
   catch(err){
-    let msg="Wrong username or password.";
-    if(loginRole==="teacher"&&(err.code==="auth/invalid-credential"||err.code==="auth/user-not-found")){
-      try{await F.createUserWithEmailAndPassword(auth,email,pw);msg=""}catch(e2){if(e2.code!=="auth/email-already-in-use")msg="Could not sign in. Try again."}
+    console.error(err);
+    const setup={"auth/configuration-not-found":"Sign-in is not set up yet: turn on Email/Password in Firebase Authentication.","auth/operation-not-allowed":"Sign-in is not set up yet: turn on Email/Password in Firebase Authentication.","auth/unauthorized-domain":"This website is not allowed yet: add it to Authorized domains in Firebase Authentication."};
+    let msg=setup[err.code]||"Wrong username or password.";
+    if(!setup[err.code]&&loginRole==="teacher"&&(err.code==="auth/invalid-credential"||err.code==="auth/user-not-found"||err.code==="auth/invalid-login-credentials")){
+      try{await F.createUserWithEmailAndPassword(auth,email,pw);msg=""}catch(e2){console.error(e2);msg=e2.code==="auth/email-already-in-use"?"Wrong password.":(setup[e2.code]||e2.code==="auth/weak-password"&&"Password must be at least 6 characters."||"Could not sign in ("+e2.code+").")}
     }else if(err.code==="auth/too-many-requests")msg="Too many tries. Wait a few minutes.";
     else if(err.code==="auth/network-request-failed")msg="No internet connection.";
     $("l-err").textContent=msg;
