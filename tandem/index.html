@@ -118,6 +118,10 @@ textarea{min-height:100px;resize:vertical}
 .srow{display:flex;align-items:center;gap:12px;padding:14px 16px;background:var(--card);border:1px solid var(--line);border-radius:13px;flex-wrap:wrap}
 .srow .open{flex:1;text-align:left;border:0;background:none;padding:0;min-height:44px;font-size:17px}.srow .open:hover{background:none;color:var(--blue)}
 .invbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:10px 0 0}.invbar span,.pending{color:#9a6a00;font-weight:600;font-size:14px}
+.lklist{margin-top:14px}.lkhead{display:block;font-weight:700;font-size:14px;margin-bottom:6px}
+.lk-row{display:grid;grid-template-columns:1fr 1.4fr 44px;gap:8px;margin-bottom:8px}.lk-row input{margin:0}
+.lkdel{min-height:44px;padding:0}.lkadd{margin-top:2px}
+@media(max-width:560px){.lk-row{grid-template-columns:1fr 44px}.lk-row .lk-u{grid-column:1}.lk-row .lkdel{grid-row:1/3;grid-column:2}}
 .srow .open small{display:block;font-size:13px;color:var(--muted);font-weight:400}
 @media(max-width:780px){.layout{grid-template-columns:1fr}.detail,.panel{padding:17px}}
 @media(max-width:600px){.bar{flex-direction:column;align-items:stretch}.controls{flex-direction:column;align-items:stretch}.seg button{flex:1}.hist{font-size:14px}.hist .c3{display:none}}
@@ -207,6 +211,13 @@ function removeLesson(sid,k){F.deleteDoc(ldoc(sid,k)).catch(fail)}
 let commitKey=null;
 /* ---------- dialog ---------- */
 let onSave=null,onDelete=null;
+const linkRow=l=>`<div class="lk-row"><input class="lk-l" type="text" placeholder="Name (e.g. Dialogue audio)" value="${esc(l.label||"")}" aria-label="Link name"><input class="lk-u" type="url" placeholder="https://" value="${esc(l.url||"")}" aria-label="Link address"><button type="button" class="lkdel" aria-label="Remove link">✕</button></div>`;
+$("fields").addEventListener("click",e=>{
+  if(e.target.closest(".lkadd")){const box=e.target.closest(".lklist").querySelector(".lkrows");box.insertAdjacentHTML("beforeend",linkRow({}));box.lastElementChild.querySelector(".lk-l").focus()}
+  const del=e.target.closest(".lkdel");if(del){const box=del.closest(".lkrows");del.closest(".lk-row").remove();if(!box.children.length)box.insertAdjacentHTML("beforeend",linkRow({}))}
+});
+const readLinks=f=>[...f.querySelectorAll(".lk-row")].map(r=>({label:r.querySelector(".lk-l").value.trim(),url:r.querySelector(".lk-u").value.trim()})).filter(x=>x.url);
+const matLinks=m=>m.links||(m.url?[{label:"",url:m.url}]:[]);
 function edit(title,specs,saveFn,delFn,saveLabel){
   $("d-title").textContent=title;
   $("fields").innerHTML=specs.map(([n,lab,type,val,opt,extra])=>{
@@ -214,6 +225,7 @@ function edit(title,specs,saveFn,delFn,saveLabel){
     if(type==="textarea")return `<label>${esc(lab)}<textarea name="${n}"${req}>${esc(val)}</textarea></label>`;
     if(type==="select")return `<label>${esc(lab)}<select name="${n}">${extra.map(([v,t])=>`<option value="${esc(v)}"${v===val?" selected":""}>${esc(t)}</option>`).join("")}</select></label>`;
     if(type==="checkbox")return `<label class="check"><input type="checkbox" name="${n}"${val?" checked":""}>${esc(lab)}</label>`;
+    if(type==="links"){const rows=(val&&val.length?val:[{}]).map(linkRow).join("");return `<div class="lklist"><span class="lkhead">${esc(lab)}</span><div class="lkrows">${rows}</div><button type="button" class="lkadd">＋ Add link</button></div>`}
     if(type==="info")return `<p class="meta" style="margin-top:12px">${esc(lab)}</p>`;
     return `<label>${esc(lab)}<input type="${type}" name="${n}" value="${esc(val)}"${req}${extra||""}></label>`;
   }).join("");
@@ -330,7 +342,7 @@ function renderLesson(){
   h+=`<article class="card topic"><div class="card-head"><h3>Key Lesson Topics</h3>${T?btn("topic","Edit topic"):""}</div>${r.topic?`<p class="topic-text">${esc(r.topic)}</p>`:`<p class="empty">No key topics yet.</p>`}</article>`;
   h+=`<article class="card"><div class="card-head"><h3>Lesson Notes</h3>${T?btn("notes","Edit notes"):""}</div>${txt(r.notes,"No notes yet.")}</article>`;
   h+=`<article class="card"><div class="card-head"><h3>Lesson Materials</h3>${T?btn("mat-new","Add material"):""}</div>${r.materials.length?"":`<p class="empty">No materials yet.</p>`}`
-    +r.materials.map((m,i)=>`<div class="sub"><div class="card-head"><strong>${esc(m.title||"Material")}</strong>${T?btn("mat-"+i,"Edit"):""}</div>${m.description?`<p>${esc(m.description)}</p>`:""}${linkHtml(m.url,"Open material")}</div>`).join("")+`</article>`;
+    +r.materials.map((m,i)=>`<div class="sub"><div class="card-head"><strong>${esc(m.title||"Material")}</strong>${T?btn("mat-"+i,"Edit"):""}</div>${m.description?`<p>${esc(m.description)}</p>`:""}${matLinks(m).map(l=>linkHtml(l.url,l.label||"Open link")).join("")}</div>`).join("")+`</article>`;
   h+=`<article class="card"><div class="card-head"><h3>Homework</h3>${T?btn("hw","Edit homework"):""}</div>${txt(r.homework,"No homework for this lesson.")}${linkHtml(r.hwLink,"Homework material")}${r.due?`<p class="meta">Due ${longDate(r.due)}</p>`:""}`;
   if(hw)h+=`<div class="sub"><div class="card-head"><strong>Student Submission</strong>${!T?btn("submit",r.submitted?"Edit submission":"Submit homework","primary"):""}</div>${r.submitted?`<p class="ok">✓ Done</p>`:`<p class="empty">Not submitted yet.</p>`}${r.submission?`<p>${esc(r.submission)}</p>`:""}${linkHtml(r.subLink,"Open submitted work")}</div>`;
   h+=`</article>`;
@@ -349,8 +361,8 @@ $("lesson").onclick=e=>{
   if(a==="notes")return edit("Lesson Notes",[["notes","What you did in this lesson","textarea",r.notes,1]],v=>{Object.assign(r,v)});
   if(a.startsWith("mat-")){
     const i=a==="mat-new"?r.materials.length:+a.slice(4),m=r.materials[i]||{};
-    return edit(a==="mat-new"?"Add material":"Edit material",[["title","Title","text",m.title],["description","Description","textarea",m.description,1],["url","Link (YouTube, Google Drive …)","url",m.url,1,' placeholder="https://"']],
-      v=>{r.materials[i]=v},a==="mat-new"?null:()=>{r.materials.splice(i,1)});
+    return edit(a==="mat-new"?"Add material":"Edit material",[["title","Title","text",m.title],["description","Description","textarea",m.description,1],["links","Links (YouTube, Google Drive …)","links",matLinks(m),1]],
+      (v,f)=>{r.materials[i]={title:v.title,description:v.description,links:readLinks(f)}},a==="mat-new"?null:()=>{r.materials.splice(i,1)});
   }
   if(a==="hw")return edit("Homework",[["homework","What to do","textarea",r.homework,1],["hwLink","Link to homework material","url",r.hwLink,1,' placeholder="https://"'],["due","Due date","date",r.due||addDays(selected,4),1]],v=>{Object.assign(r,v)});
   if(a==="submit")return edit("Submit homework",[["submitted","I finished this homework","checkbox",r.submitted||true],["submission","Your answer or a note to your teacher","textarea",r.submission,1],["subLink","Link to a recording or file (optional)","url",r.subLink,1,' placeholder="https://"'],["i","Tip: upload a recording to Google Drive and paste its share link here.","info"]],v=>{delete v.i;Object.assign(r,v)},null,"Submit");
