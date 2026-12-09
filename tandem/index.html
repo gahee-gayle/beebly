@@ -128,7 +128,7 @@ textarea{min-height:100px;resize:vertical}
 </div></header>
 <main>
   <section class="hero">
-    <div><h1><span id="sname"></span>’s lesson space</h1><p>Lessons, homework and feedback in one shared space.</p></div>
+    <div><h1 id="hero"></h1><p>Lessons, homework and feedback in one shared space.</p></div>
     <div class="seg" aria-label="Page"><button id="t-lessons" aria-pressed="true">Lessons</button><button id="t-growth" aria-pressed="false">Growth</button><button id="t-students" aria-pressed="false" hidden>Students</button></div>
   </section>
   <p class="demo" id="syncline">Connecting…</p>
@@ -235,7 +235,6 @@ $("d-delete").onclick=e=>{const b=e.currentTarget;if(!b.classList.contains("arme
 function renderWho(){
   $("who").innerHTML=S.students.map(s=>`<option value="${esc(s.id)}"${s.id===student().id?" selected":""}>${esc(s.name)}</option>`).join("")
     +(teacher()?`<option value="__invite">✉ Invite student (link)</option><option value="__add">＋ Add student</option><option value="__edit">Rename or remove ${esc(student().name)}</option>`:"");
-  $("sname").textContent=student().name;
 }
 $("who").onchange=e=>{
   const v=e.target.value;
@@ -388,13 +387,15 @@ $("v-growth").onclick=e=>{const b=e.target.closest("[data-k]");if(b)select(b.dat
 
 /* ---------- render ---------- */
 function render(){
-  $("r-teacher").parentElement.hidden=!isT;$("who").hidden=!isT;
+  const none0=!student().id;
+  $("r-teacher").parentElement.hidden=!isT||none0;$("who").hidden=!isT||none0;$("t-students").hidden=!isT;
+  $("hero").innerHTML=isT&&tab==="students"?`Your <span>students</span>`:none0?(isT?`Welcome, <span>Teacher</span>`:`Welcome`):`<span>${esc(student().name)}</span>’s lesson space`;
   $("whoami").textContent=isT?"Teacher":student().name;
   const none=!student().id;
   $("syncline").textContent=none?"":"Saved online. Changes show on every device you sign in to.";
-  if(none&&!(isT&&tab==="students")){$("sname").textContent=isT?"Teacher":"";renderWho();
+  if(none&&!(isT&&tab==="students")){renderWho();
     $("v-lessons").hidden=true;$("v-growth").hidden=false;
-    $("v-growth").innerHTML=`<section class="panel blank">${isT?`<h2>Add your first student</h2><p>Send an invite link, and the student creates their own login.</p><button type="button" class="primary" id="first-add">✉ Invite student</button> <button type="button" id="first-add2">＋ Add student myself</button>`:`<h2>No lesson space yet</h2><p>Ask your teacher to check your account.</p>`}</section>`;
+    $("v-growth").innerHTML=`<section class="panel blank">${isT?`<h2>Add your first student</h2><p>Send an invite link, and the student creates their own login.</p><button type="button" class="primary" id="first-add">✉ Invite student</button> <button type="button" id="first-add2">＋ Add manually</button>`:`<h2>No lesson space yet</h2><p>Ask your teacher to check your account.</p>`}</section>`;
     const b=$("first-add");if(b)b.onclick=inviteStudent;const b2=$("first-add2");if(b2)b2.onclick=addStudent;return}
   $("r-teacher").setAttribute("aria-pressed",teacher());$("r-student").setAttribute("aria-pressed",!teacher());
   if(tab==="students"&&!isT)tab="lessons";
