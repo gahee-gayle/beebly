@@ -201,13 +201,13 @@ const teacher=()=>role==="teacher";
 function announce(m){$("notice").textContent=m;clearTimeout(announce.t);announce.t=setTimeout(()=>$("notice").textContent="",2200)}
 
 /* ---------- cloud ---------- */
-const SFIELDS=["submitted","submission","subLink","questions"];
+const SFIELDS=["submitted","submission","subLink","subFiles","questions"];
 const ldoc=(sid,k)=>F.doc(db,"students",sid,"lessons",k);
 const fail=e=>{console.error(e);announce("Could not save. Check your connection and try again.")};
 function writeLesson(k){
   const sid=student().id,r=(S.lessons[sid]||{})[k];if(!sid||!r)return;
   if(isT)F.setDoc(ldoc(sid,k),JSON.parse(JSON.stringify(r))).catch(fail);
-  else{const p={};for(const f of SFIELDS)p[f]=r[f]??"";F.updateDoc(ldoc(sid,k),JSON.parse(JSON.stringify(p))).catch(fail)}
+  else{const p={};for(const f of SFIELDS)p[f]=r[f]??(f==="subFiles"?[]:"");F.updateDoc(ldoc(sid,k),JSON.parse(JSON.stringify(p))).catch(fail)}
 }
 function removeLesson(sid,k,files){F.deleteDoc(ldoc(sid,k)).catch(fail);for(const f of files||[])deleteFile(sid,f.id)}
 /* files are kept in Firestore, split into pieces of up to 700 KB */
@@ -217,8 +217,21 @@ const fsize=n=>n>1048576?(n/1048576).toFixed(1)+" MB":Math.max(1,Math.round(n/10
 async function uploadFile(sid,file){
   const id=uid()+uid(),buf=new Uint8Array(await file.arrayBuffer()),n=Math.ceil(buf.length/CHUNK)||1;
   for(let i=0;i<n;i++)await F.setDoc(F.doc(db,"students",sid,"files",id,"chunks",String(i)),{data:F.Bytes.fromUint8Array(buf.subarray(i*CHUNK,(i+1)*CHUNK))});
-  const meta={id,name:file.name,size:file.size,type:file.type||"application/octet-stream",chunks:n,created:new Date().toISOString()};
+  const meta={id,name:file.name,size:file.size,type:file.type||"application/octet-stream",chunks:n,created:new Date().toISOString()};if(!isT)meta.by=me.uid;
   await F.setDoc(fdoc(sid,id),meta);return meta;
+}
+/* apply the file list of an open dialog to r[key]: drop removed files now, upload new ones in the background */
+function saveFiles(r,key,f){
+  const keep=new Set([...f.querySelectorAll(".flist .frow")].map(x=>x.dataset.fid)),sid=student().id,k=selected;
+  const old=r[key]||[],gone=old.filter(x=>!keep.has(x.id)),add=[...(f.elements.files.files||[])];
+  if(add.some(x=>x.size>MAXFILE)){announce("A file is bigger than 15 MB. Choose a smaller one.");return false}
+  r[key]=old.filter(x=>keep.has(x.id));
+  for(const x of gone)deleteFile(sid,x.id);
+  if(add.length){announce("Uploading "+add.length+" file"+(add.length>1?"s":"")+"…");
+    (async()=>{const got=[];for(const x of add){try{got.push(await uploadFile(sid,x))}catch(e){console.error(e);announce("Could not upload "+x.name+".")}}
+      if(!got.length)return;const cur=(S.lessons[sid]||{})[k]||r;cur[key]=[...(cur[key]||[]),...got];
+      const data=JSON.parse(JSON.stringify(cur));
+      (isT?F.setDoc(ldoc(sid,k),data):F.updateDoc(ldoc(sid,k),{[key]:data[key]})).then(()=>{announce("Files uploaded");render()}).catch(fail)})()}
 }
 async function deleteFile(sid,id){
   try{const q=await F.getDocs(F.collection(db,"students",sid,"files",id,"chunks"));await Promise.all(q.docs.map(d=>F.deleteDoc(d.ref)));await F.deleteDoc(fdoc(sid,id))}catch(e){console.error(e)}
@@ -352,7 +365,7 @@ function schedule(existing){
     if(existing&&date!==selected){delete L[selected];removeLesson(student().id,selected)}
     if(!S.lessons[student().id])S.lessons[student().id]=L;
     L[date]=r;selected=date;commitKey=date;const d=dateOf(date);month=new Date(d.getFullYear(),d.getMonth(),1);
-  },existing?()=>{const fl=(L[selected]||{}).hwFiles;delete L[selected];removeLesson(student().id,selected,fl);commitKey=null}:null);
+  },existing?()=>{const fl=[...((L[selected]||{}).hwFiles||[]),...((L[selected]||{}).subFiles||[])];delete L[selected];removeLesson(student().id,selected,fl);commitKey=null}:null);
 }
 $("schedule").onclick=()=>schedule(false);
 
@@ -371,7 +384,7 @@ function renderLesson(){
   h+=`<article class="card"><div class="card-head"><h3>Lesson Materials</h3>${T?btn("mat-new","Add material"):""}</div>${r.materials.length?"":`<p class="empty">No materials yet.</p>`}`
     +r.materials.map((m,i)=>`<div class="sub"><div class="card-head"><strong>${esc(m.title||"Material")}</strong>${T?btn("mat-"+i,"Edit"):""}</div>${m.description?`<p>${esc(m.description)}</p>`:""}${matLinks(m).map(l=>linkHtml(l.url,l.label||"Open link")).join("")}</div>`).join("")+`</article>`;
   h+=`<article class="card"><div class="card-head"><h3>Homework</h3>${T?btn("hw","Edit homework"):""}</div>${txt(r.homework,"No homework for this lesson.")}${(r.hwFiles||[]).map((x,i)=>`<p><button type="button" class="filebtn" data-file="${i}">📎 ${esc(x.name)} <small>${fsize(x.size)}</small></button></p>`).join("")}${linkHtml(r.hwLink,"Homework material")}${r.due?`<p class="meta">Due ${longDate(r.due)}</p>`:""}`;
-  if(hw)h+=`<div class="sub"><div class="card-head"><strong>Student Submission</strong>${!T?btn("submit",r.submitted?"Edit submission":"Submit homework","primary"):""}</div>${r.submitted?`<p class="ok">✓ Done</p>`:`<p class="empty">Not submitted yet.</p>`}${r.submission?`<p>${esc(r.submission)}</p>`:""}${linkHtml(r.subLink,"Open submitted work")}</div>`;
+  if(hw)h+=`<div class="sub"><div class="card-head"><strong>Student Submission</strong>${!T?btn("submit",r.submitted?"Edit submission":"Submit homework","primary"):""}</div>${r.submitted?`<p class="ok">✓ Done</p>`:`<p class="empty">Not submitted yet.</p>`}${r.submission?`<p>${esc(r.submission)}</p>`:""}${(r.subFiles||[]).map((x,i)=>`<p><button type="button" class="filebtn" data-sfile="${i}">📎 ${esc(x.name)} <small>${fsize(x.size)}</small></button></p>`).join("")}${linkHtml(r.subLink,"Open submitted work")}</div>`;
   h+=`</article>`;
   h+=`<article class="card"><div class="card-head"><h3>Assessment and Feedback</h3>${T?btn("grade",r.score||r.feedback?"Edit feedback":"Give feedback"):""}</div>`
     +(r.score||r.assessment||r.feedback?`${r.score?`<p class="score">${esc(r.score)}<small class="meta" style="display:inline"> / 100</small></p>`:""}${r.assessment?`<p>${esc(r.assessment)}</p>`:""}${r.feedback?`<div class="sub"><strong>Teacher Feedback</strong><p>${esc(r.feedback)}</p></div>`:""}`:`<p class="empty">No feedback yet.</p>`)+`</article>`;
@@ -380,7 +393,7 @@ function renderLesson(){
   $("lesson").innerHTML=h+`</div>`;
 }
 $("lesson").onclick=e=>{
-  const fb=e.target.closest("[data-file]");if(fb){const f=(lessons()[selected].hwFiles||[])[+fb.dataset.file];if(f)openFile(student().id,f);return}
+  const fb=e.target.closest("[data-file],[data-sfile]");if(fb){const L=lessons()[selected],f=fb.dataset.file!==undefined?(L.hwFiles||[])[+fb.dataset.file]:(L.subFiles||[])[+fb.dataset.sfile];if(f)openFile(student().id,f);return}
   const b=e.target.closest("[data-act]");if(!b)return;
   const a=b.dataset.act,r=lessons()[selected];
   if(a==="new")return schedule(false);
@@ -393,17 +406,10 @@ $("lesson").onclick=e=>{
       (v,f)=>{r.materials[i]={title:v.title,description:v.description,links:readLinks(f)}},a==="mat-new"?null:()=>{r.materials.splice(i,1)});
   }
   if(a==="hw")return edit("Homework",[["homework","What to do","textarea",r.homework,1],["files","Homework files","files",r.hwFiles||[],1],["due","Due date","date",r.due||addDays(selected,4),1]],(v,f)=>{
-    const keep=new Set([...f.querySelectorAll(".flist .frow")].map(x=>x.dataset.fid)),sid=student().id,k=selected;
-    const old=r.hwFiles||[],gone=old.filter(x=>!keep.has(x.id)),add=[...(f.elements.files.files||[])];
-    if(add.some(x=>x.size>MAXFILE)){announce("A file is bigger than 15 MB. Choose a smaller one.");return false}
-    r.homework=v.homework;r.due=v.due;r.hwFiles=old.filter(x=>keep.has(x.id));
-    for(const x of gone)deleteFile(sid,x.id);
-    if(add.length){announce("Uploading "+add.length+" file"+(add.length>1?"s":"")+"…");
-      (async()=>{const got=[];for(const x of add){try{got.push(await uploadFile(sid,x))}catch(e){console.error(e);announce("Could not upload "+x.name+".")}}
-        if(!got.length)return;const cur=(S.lessons[sid]||{})[k]||r;cur.hwFiles=[...(cur.hwFiles||[]),...got];
-        F.setDoc(ldoc(sid,k),JSON.parse(JSON.stringify(cur))).then(()=>announce("Files uploaded")).catch(fail)})()}
+    if(saveFiles(r,"hwFiles",f)===false)return false;
+    r.homework=v.homework;r.due=v.due;
   });
-  if(a==="submit")return edit("Submit homework",[["submitted","I finished this homework","checkbox",r.submitted||true],["submission","Your answer or a note to your teacher","textarea",r.submission,1],["subLink","Link to a recording or file (optional)","url",r.subLink,1,' placeholder="https://"'],["i","Tip: upload a recording to Google Drive and paste its share link here.","info"]],v=>{delete v.i;Object.assign(r,v)},null,"Submit");
+  if(a==="submit")return edit("Submit homework",[["submitted","I finished this homework","checkbox",r.submitted||true],["submission","Your answer or a note to your teacher","textarea",r.submission,1],["files","Your files: recording, photo or document (optional)","files",r.subFiles||[],1]],(v,f)=>{if(saveFiles(r,"subFiles",f)===false)return false;r.submitted=v.submitted;r.submission=v.submission},null,"Submit");
   if(a==="grade")return edit("Assessment and Feedback",[["score","Score (0–100, optional)","number",r.score,1,' min="0" max="100" inputmode="numeric"'],["assessment","Assessment","textarea",r.assessment,1],["feedback","Feedback for "+student().name,"textarea",r.feedback,1],["done","Mark this lesson as done","checkbox",r.status==="done"]],
     v=>{const d=v.done;delete v.done;Object.assign(r,v);if(d)r.status="done";else if(r.status==="done")r.status="scheduled"});
   if(a==="ask")return edit("Ask a question",[["q","Your question","textarea",""]],({q})=>{r.questions.push({q,a:""})},null,"Send");
