@@ -563,11 +563,19 @@ $("l-forgot").onclick=async e=>{e.preventDefault();
   if(!v){$("l-err").textContent="Type your email above, then tap Forgot password? again.";$("l-user").focus();return}
   if(!v.includes("@")){$("l-err").textContent="Accounts with a username have no email. Ask your teacher for a new login link.";return}
   try{await F.sendPasswordResetEmail(auth,v);$("l-err").textContent="";announce("Email sent");$("l-err").textContent="If "+v+" has an account, a link to set a new password is on its way. Check your spam folder too."}
-  catch(err){console.error(err);$("l-err").textContent=err.code==="auth/invalid-email"?"That email address doesn't look right.":err.code==="auth/too-many-requests"?"Too many tries. Wait a few minutes.":"Could not send the email. Try again."}
+  catch(err){console.error(err);$("l-err").textContent=err.code==="auth/invalid-email"?"That email address doesn't look right.":err.code==="auth/too-many-requests"?"Too many tries. Wait a few minutes.":err.code==="auth/network-request-failed"?"No connection. Check the internet and try again.":"Could not send the email. Try again. ("+(err.code||err.message||"unknown error")+")"}
 };
 let invitePage=false,tInvite=new URLSearchParams(location.search).get("tinvite");
-if(tInvite){inviteCode=null;F.getDoc(F.doc(db,"teacherInvites",tInvite)).then(d=>{if(d.exists()&&!d.data().used){inviteName=d.data().name||"";setSignup(true);$("l-head").textContent="Welcome, "+(inviteName||"teacher")+"! Make your teacher account with your email and a password."}else{$("l-err").textContent="This teacher invite link was already used or is not valid. Ask for a new one."}}).catch(()=>{})}
-if(inviteCode)F.getDoc(F.doc(db,"invites",inviteCode)).then(d=>{if(d.exists()&&!d.data().used){inviteName=d.data().name||"";invitePage=!!d.data().page;setSignup(true)}else{$("l-err").textContent="This invite link was already used or is not valid. Ask your teacher for a new one."}}).catch(()=>{});
+let inviteOpenP=Promise.resolve(false);
+if(tInvite){inviteCode=null;inviteOpenP=F.getDoc(F.doc(db,"teacherInvites",tInvite)).then(d=>{if(d.exists()&&!d.data().used){inviteName=d.data().name||"";setSignup(true);$("l-head").textContent="Welcome, "+(inviteName||"teacher")+"! Make your teacher account with your email and a password."}else{$("l-err").textContent="This teacher invite link was already used or is not valid. Ask for a new one."}}).catch(()=>{})}
+if(inviteCode)inviteOpenP=F.getDoc(F.doc(db,"invites",inviteCode)).then(d=>{if(d.exists()&&!d.data().used){inviteName=d.data().name||"";invitePage=!!d.data().page;setSignup(true)}else{$("l-err").textContent="This invite link was already used or is not valid. Ask your teacher for a new one."}}).catch(()=>{});
+/* join the student page of the open invite link with this signed-in account */
+async function claimInvite(user,email,name){
+  if(invitePage)await F.updateDoc(F.doc(db,"students",inviteCode),{uid:user.uid,username:email});
+  else await F.setDoc(F.doc(db,"students",user.uid),{name:name||email,username:email,invite:inviteCode});
+  await F.updateDoc(F.doc(db,"invites",inviteCode),{used:true,usedBy:user.uid});
+}
+let inviteOpenNow=false;inviteOpenP.then(()=>{inviteOpenNow=signupMode&&!!inviteCode});
 $("loginform").addEventListener("submit",async e=>{
   e.preventDefault();
   const pw=$("l-pw").value,btn=$("l-go");$("l-err").textContent="";
@@ -579,14 +587,12 @@ $("loginform").addEventListener("submit",async e=>{
       /* if this email already has an account (an earlier try, or a new login link), sign in with it and join the page */
       let c;try{c=await F.createUserWithEmailAndPassword(auth,uname,pw)}
       catch(e1){if(e1.code!=="auth/email-already-in-use")throw e1;
-        try{c=await F.signInWithEmailAndPassword(auth,uname,pw)}catch(e2){const x=new Error("exists");x.code="exists-wrong-pw";throw x}}
+        try{c=await F.signInWithEmailAndPassword(auth,uname,pw)}catch(e2){if(e2.code==="auth/too-many-requests"||e2.code==="auth/network-request-failed")throw e2;const x=new Error("exists");x.code="exists-wrong-pw";throw x}}
       if(tInvite){
         await F.setDoc(F.doc(db,"teachers",c.user.uid),{name:inviteName||uname,email:uname,invite:tInvite,created:new Date().toISOString()});
         await F.updateDoc(F.doc(db,"teacherInvites",tInvite),{used:true,usedBy:c.user.uid});
         sessionStorage.setItem("etiRole","teacher");
-      }else if(invitePage)await F.updateDoc(F.doc(db,"students",inviteCode),{uid:c.user.uid,username:uname});
-      else await F.setDoc(F.doc(db,"students",c.user.uid),{name,username:uname,invite:inviteCode});
-      if(!tInvite)await F.updateDoc(F.doc(db,"invites",inviteCode),{used:true,usedBy:c.user.uid});
+      }else await claimInvite(c.user,uname,name);
       history.replaceState(null,"",location.pathname);setSignup(false);
     }catch(err){console.error(err);
       $("l-err").textContent=err.code==="exists-wrong-pw"?"This email already has an account. Type that account’s password to join, or tap “I already have an account” and use Forgot password?.":err.code==="auth/invalid-email"?"That email address doesn't look right.":err.code==="auth/weak-password"?"Password must be at least 6 characters.":"Could not create the account. The link may be used already.";
@@ -597,8 +603,12 @@ $("loginform").addEventListener("submit",async e=>{
     return}
   btn.disabled=true;btn.textContent="Signing in…";
   const email=loginEmail($("l-user").value);sessionStorage.setItem("etiRole",loginRole);
-  try{await F.signInWithEmailAndPassword(auth,email,pw)}
-  catch(err){
+  const joining=inviteOpenNow&&loginRole==="student"&&email.includes("@")&&!email.endsWith("@"+STUDENT_DOMAIN);
+  if(joining)signingUp=true;
+  try{const c=await F.signInWithEmailAndPassword(auth,email,pw);
+    if(joining){try{await claimInvite(c.user,email,inviteName);inviteOpenNow=false;history.replaceState(null,"",location.pathname);announce("Joined "+(inviteName||"the lesson space"))}catch(e3){console.error(e3)}
+      signingUp=false;startSession(c.user)}}
+  catch(err){if(joining)signingUp=false;
     console.error(err);
     const setup={"auth/configuration-not-found":"Sign-in is not set up yet: turn on Email/Password in Firebase Authentication.","auth/operation-not-allowed":"Sign-in is not set up yet: turn on Email/Password in Firebase Authentication.","auth/unauthorized-domain":"This website is not allowed yet: add it to Authorized domains in Firebase Authentication."};
     let msg=setup[err.code]||"Wrong email or password.";
@@ -611,7 +621,10 @@ $("loginform").addEventListener("submit",async e=>{
 });
 $("signout").onclick=()=>F.signOut(auth);
 let signingUp=false;
-F.onAuthStateChanged(auth,u=>{if(signingUp)return;startSession(u)});
+/* opening an unused invite link while signed in (as another student or as a teacher): sign out first so the join form shows */
+F.onAuthStateChanged(auth,u=>{if(signingUp)return;
+  if(u&&(inviteCode||tInvite))inviteOpenP.then(()=>{if(signingUp)return;if(signupMode&&auth.currentUser===u){F.signOut(auth)}else startSession(u)});
+  else startSession(u)});
 function startSession(u){
   stopAll();me=u;S={students:[],current:null,lessons:{}};
   $("login").hidden=!!u;
