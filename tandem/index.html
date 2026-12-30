@@ -174,7 +174,7 @@ textarea{min-height:100px;resize:vertical}
   <p id="l-head" class="meta" style="text-align:center;margin:0 0 8px" hidden></p>
   <div class="seg" id="l-roles" aria-label="I am"><button type="button" id="l-teacher" aria-pressed="false">Teacher</button><button type="button" id="l-student" aria-pressed="true">Student</button></div>
   <label id="l-namewrap" hidden>Your name<input id="l-name" name="name" autocomplete="name"></label>
-  <label id="l-userwrap"><span id="l-userlab">Email or username</span><input id="l-user" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" required></label>
+  <label id="l-userwrap"><span id="l-userlab">Email</span><input id="l-user" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" required></label>
   <label>Password<input id="l-pw" type="password" name="password" autocomplete="current-password" required></label>
   <p class="err" id="l-err" role="alert"></p>
   <button class="primary" type="submit" id="l-go">Sign in</button>
@@ -318,7 +318,7 @@ function renderWho(){
 $("who").onchange=e=>{
   const v=e.target.value;
   if(v==="__invite"){renderWho();inviteStudent();return}
-  if(v==="__add"){renderWho();addStudent();return}
+  if(v==="__add"){renderWho();inviteStudent();return}
   if(v==="__edit"){renderWho();const s=student();edit("Edit student",[["name","Student name","text",s.name],["i","Username: "+(s.username||"")+". To remove a student, tap Delete twice. Their lessons are deleted too.","info"]],({name})=>{commitKey=null;s.name=name;F.updateDoc(F.doc(db,"students",s.id),{name}).catch(fail)},
     ()=>{commitKey=null;const id=s.id;F.getDocs(F.collection(db,"students",id,"lessons")).then(q=>Promise.all(q.docs.map(d=>F.deleteDoc(d.ref)))).then(()=>F.getDocs(F.collection(db,"students",id,"files"))).then(q=>Promise.all(q.docs.map(d=>deleteFile(id,d.id)))).then(()=>F.deleteDoc(F.doc(db,"students",id))).catch(fail);S.current=null});return}
   S.current=v;watchLessons();render();
@@ -340,17 +340,6 @@ function showInvite(name,link){
       const done=()=>announce("Link copied");
       if(navigator.clipboard)navigator.clipboard.writeText(link).then(done,()=>{try{document.execCommand("copy");done()}catch(e){}});else{try{document.execCommand("copy");done()}catch(e){}}
     },null,"Copy link");
-}
-function addStudent(){
-  edit("Add student",[["name","Student name","text",""],["username","Username for login (letters, numbers, dot or _)","text","",0,' autocapitalize="none" spellcheck="false" pattern="[A-Za-z0-9_.]{3,30}"'],["password","Password (at least 6 characters)","text","",0,' minlength="6"'],["i","Give the student this username and password. They choose Student on the sign-in screen.","info"]],
-  ({name,username,password})=>{
-    commitKey=null;username=username.toLowerCase();
-    const tmp=F.initializeApp(firebaseConfig,"add-"+Date.now()),ta=F.getAuth(tmp);
-    F.createUserWithEmailAndPassword(ta,username+"@"+STUDENT_DOMAIN,password)
-      .then(c=>F.setDoc(F.doc(db,"students",c.user.uid),{name,username}).then(()=>{S.current=c.user.uid;watchLessons();announce("Student added")}))
-      .catch(e=>{console.error(e);announce(e.code==="auth/email-already-in-use"?"That username is already taken.":"Could not add the student.")})
-      .finally(()=>F.signOut(ta).catch(()=>{}).then(()=>F.deleteApp(tmp)));
-  },null,"Add student");
 }
 /* ---------- calendar ---------- */
 function renderCalendar(){
@@ -511,7 +500,6 @@ function renderStudents(){
 $("v-students").onclick=e=>{
   const t=e.target.closest("button");if(!t)return;
   if(t.dataset.s==="invite")return inviteStudent();
-  if(t.dataset.s==="add")return addStudent();
   if(t.dataset.ren){const st=S.students.find(x=>x.id===t.dataset.ren);if(st)edit("Rename student",[["name","Student name","text",st.name]],({name})=>{commitKey=null;st.name=name;F.updateDoc(F.doc(db,"students",st.id),{name}).catch(fail)});return}
   if(t.dataset.relink){const st=S.students.find(x=>x.id===t.dataset.relink);if(st)edit("New login link for "+st.name,[["i","Use this when "+st.name+" forgot their password or wants to sign in with an email. Their old login stops opening this page. All lessons, homework and files stay.","info"]],()=>{
       commitKey=null;const id=st.id,link=location.origin+location.pathname+"?invite="+id;
@@ -544,7 +532,7 @@ function watchLessons(){
 }
 let inviteName="",inviteCode=new URLSearchParams(location.search).get("invite"),signupMode=false;
 function setSignup(on){
-  signupMode=on;$("l-roles").hidden=on;$("l-userlab").textContent=on?"Your email":loginRole==="teacher"?"Email":"Email or username";$("l-user").type=on?"email":"text";$("l-user").autocomplete=on?"email":"username";$("l-forgotp").hidden=on;$("l-namewrap").hidden=true;$("l-name").required=false;$("l-switch").hidden=!on;
+  signupMode=on;$("l-roles").hidden=on;$("l-userlab").textContent=on?"Your email":"Email";$("l-user").type=on?"email":"text";$("l-user").autocomplete=on?"email":"username";$("l-forgotp").hidden=on;$("l-namewrap").hidden=true;$("l-name").required=false;$("l-switch").hidden=!on;
   $("l-head").hidden=!on;$("l-head").textContent=inviteName?"Welcome, "+inviteName+"! Sign up with your email and a password.":"You are invited! Sign up with your email and a password.";
   $("l-go").textContent=on?"Create account":"Sign in";$("l-pw").autocomplete=on?"new-password":"current-password";$("l-pw").minLength=on?6:0;
   if(!on){$("l-head").hidden=true;setLoginRole(loginRole)}
@@ -552,7 +540,7 @@ function setSignup(on){
 $("l-tologin").onclick=e=>{e.preventDefault();setSignup(false)};
 let loginRole=sessionStorage.getItem("etiRole")==="teacher"?"teacher":"student";
 function setLoginRole(r){loginRole=r;$("l-teacher").setAttribute("aria-pressed",r==="teacher");$("l-student").setAttribute("aria-pressed",r==="student");
-  if(!signupMode){$("l-userlab").textContent=r==="teacher"?"Email":"Email or username";$("l-user").type=r==="teacher"?"email":"text"}$("l-err").textContent=""}
+  if(!signupMode){$("l-userlab").textContent="Email";$("l-user").type="email";$("l-user").autocomplete="email"}$("l-err").textContent=""}
 $("l-teacher").onclick=()=>setLoginRole("teacher");
 $("l-student").onclick=()=>setLoginRole("student");
 setLoginRole(loginRole);
@@ -591,7 +579,7 @@ $("loginform").addEventListener("submit",async e=>{
   catch(err){
     console.error(err);
     const setup={"auth/configuration-not-found":"Sign-in is not set up yet: turn on Email/Password in Firebase Authentication.","auth/operation-not-allowed":"Sign-in is not set up yet: turn on Email/Password in Firebase Authentication.","auth/unauthorized-domain":"This website is not allowed yet: add it to Authorized domains in Firebase Authentication."};
-    let msg=setup[err.code]||"Wrong email, username or password.";
+    let msg=setup[err.code]||"Wrong email or password.";
     if(setup[err.code]){
     }else if(err.code==="auth/too-many-requests")msg="Too many tries. Wait a few minutes.";
     else if(err.code==="auth/network-request-failed")msg="No internet connection.";
