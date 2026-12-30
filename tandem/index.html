@@ -563,7 +563,7 @@ $("l-forgot").onclick=async e=>{e.preventDefault();
   if(!v){$("l-err").textContent="Type your email above, then tap Forgot password? again.";$("l-user").focus();return}
   if(!v.includes("@")){$("l-err").textContent="Accounts with a username have no email. Ask your teacher for a new login link.";return}
   try{await F.sendPasswordResetEmail(auth,v);$("l-err").textContent="";announce("Email sent");$("l-err").textContent="If "+v+" has an account, a link to set a new password is on its way. Check your spam folder too."}
-  catch(err){console.error(err);$("l-err").textContent=err.code==="auth/invalid-email"?"That email address doesn't look right.":err.code==="auth/too-many-requests"?"Too many tries. Wait a few minutes.":"Could not send the email. Try again."}
+  catch(err){console.error(err);$("l-err").textContent=err.code==="auth/invalid-email"?"That email address doesn't look right.":err.code==="auth/too-many-requests"?"Too many tries. Wait a few minutes.":err.code==="auth/network-request-failed"?"No connection. Check the internet and try again.":"Could not send the email. Try again. ("+(err.code||err.message||"unknown error")+")"}
 };
 let invitePage=false,tInvite=new URLSearchParams(location.search).get("tinvite");
 let inviteOpenP=Promise.resolve(false);
