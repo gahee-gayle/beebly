@@ -576,7 +576,10 @@ $("loginform").addEventListener("submit",async e=>{
     if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(uname)||uname.endsWith("@"+STUDENT_DOMAIN)){$("l-err").textContent="Type your email address.";return}
     btn.disabled=true;btn.textContent="Creating…";signingUp=true;
     try{
-      const c=await F.createUserWithEmailAndPassword(auth,uname,pw);
+      /* if this email already has an account (an earlier try, or a new login link), sign in with it and join the page */
+      let c;try{c=await F.createUserWithEmailAndPassword(auth,uname,pw)}
+      catch(e1){if(e1.code!=="auth/email-already-in-use")throw e1;
+        try{c=await F.signInWithEmailAndPassword(auth,uname,pw)}catch(e2){const x=new Error("exists");x.code="exists-wrong-pw";throw x}}
       if(tInvite){
         await F.setDoc(F.doc(db,"teachers",c.user.uid),{name:inviteName||uname,email:uname,invite:tInvite,created:new Date().toISOString()});
         await F.updateDoc(F.doc(db,"teacherInvites",tInvite),{used:true,usedBy:c.user.uid});
@@ -586,7 +589,7 @@ $("loginform").addEventListener("submit",async e=>{
       if(!tInvite)await F.updateDoc(F.doc(db,"invites",inviteCode),{used:true,usedBy:c.user.uid});
       history.replaceState(null,"",location.pathname);setSignup(false);
     }catch(err){console.error(err);
-      $("l-err").textContent=err.code==="auth/email-already-in-use"?"This email already has an account. Sign in instead, or use Forgot password? on the sign-in screen.":err.code==="auth/invalid-email"?"That email address doesn't look right.":err.code==="auth/weak-password"?"Password must be at least 6 characters.":"Could not create the account. The link may be used already.";
+      $("l-err").textContent=err.code==="exists-wrong-pw"?"This email already has an account. Type that account’s password to join, or tap “I already have an account” and use Forgot password?.":err.code==="auth/invalid-email"?"That email address doesn't look right.":err.code==="auth/weak-password"?"Password must be at least 6 characters.":"Could not create the account. The link may be used already.";
       if(auth.currentUser&&err.code&&!err.code.startsWith("auth/"))await F.signOut(auth);
     }
     signingUp=false;btn.disabled=false;btn.textContent=signupMode?"Create account":"Sign in";
