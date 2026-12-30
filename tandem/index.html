@@ -554,7 +554,7 @@ function setSignup(on){
 $("l-tologin").onclick=e=>{e.preventDefault();setSignup(false)};
 let loginRole=sessionStorage.getItem("etiRole")==="teacher"?"teacher":"student";
 function setLoginRole(r){loginRole=r;$("l-teacher").setAttribute("aria-pressed",r==="teacher");$("l-student").setAttribute("aria-pressed",r==="student");
-  if(!signupMode){$("l-userlab").textContent="Email";$("l-user").type="email";$("l-user").autocomplete="email"}$("l-err").textContent=""}
+  if(!signupMode){$("l-userlab").textContent="Email";$("l-user").type=r==="teacher"?"email":"text";$("l-user").autocomplete=r==="teacher"?"email":"username"}$("l-err").textContent=""}
 $("l-teacher").onclick=()=>setLoginRole("teacher");
 $("l-student").onclick=()=>setLoginRole("student");
 setLoginRole(loginRole);
