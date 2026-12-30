@@ -566,8 +566,9 @@ $("l-forgot").onclick=async e=>{e.preventDefault();
   catch(err){console.error(err);$("l-err").textContent=err.code==="auth/invalid-email"?"That email address doesn't look right.":err.code==="auth/too-many-requests"?"Too many tries. Wait a few minutes.":"Could not send the email. Try again."}
 };
 let invitePage=false,tInvite=new URLSearchParams(location.search).get("tinvite");
-if(tInvite){inviteCode=null;F.getDoc(F.doc(db,"teacherInvites",tInvite)).then(d=>{if(d.exists()&&!d.data().used){inviteName=d.data().name||"";setSignup(true);$("l-head").textContent="Welcome, "+(inviteName||"teacher")+"! Make your teacher account with your email and a password."}else{$("l-err").textContent="This teacher invite link was already used or is not valid. Ask for a new one."}}).catch(()=>{})}
-if(inviteCode)F.getDoc(F.doc(db,"invites",inviteCode)).then(d=>{if(d.exists()&&!d.data().used){inviteName=d.data().name||"";invitePage=!!d.data().page;setSignup(true)}else{$("l-err").textContent="This invite link was already used or is not valid. Ask your teacher for a new one."}}).catch(()=>{});
+let inviteOpenP=Promise.resolve(false);
+if(tInvite){inviteCode=null;inviteOpenP=F.getDoc(F.doc(db,"teacherInvites",tInvite)).then(d=>{if(d.exists()&&!d.data().used){inviteName=d.data().name||"";setSignup(true);$("l-head").textContent="Welcome, "+(inviteName||"teacher")+"! Make your teacher account with your email and a password."}else{$("l-err").textContent="This teacher invite link was already used or is not valid. Ask for a new one."}}).catch(()=>{})}
+if(inviteCode)inviteOpenP=F.getDoc(F.doc(db,"invites",inviteCode)).then(d=>{if(d.exists()&&!d.data().used){inviteName=d.data().name||"";invitePage=!!d.data().page;setSignup(true)}else{$("l-err").textContent="This invite link was already used or is not valid. Ask your teacher for a new one."}}).catch(()=>{});
 $("loginform").addEventListener("submit",async e=>{
   e.preventDefault();
   const pw=$("l-pw").value,btn=$("l-go");$("l-err").textContent="";
@@ -611,7 +612,10 @@ $("loginform").addEventListener("submit",async e=>{
 });
 $("signout").onclick=()=>F.signOut(auth);
 let signingUp=false;
-F.onAuthStateChanged(auth,u=>{if(signingUp)return;startSession(u)});
+/* opening an unused invite link while signed in (as another student or as a teacher): sign out first so the join form shows */
+F.onAuthStateChanged(auth,u=>{if(signingUp)return;
+  if(u&&(inviteCode||tInvite))inviteOpenP.then(()=>{if(signingUp)return;if(signupMode&&auth.currentUser===u){F.signOut(auth)}else startSession(u)});
+  else startSession(u)});
 function startSession(u){
   stopAll();me=u;S={students:[],current:null,lessons:{}};
   $("login").hidden=!!u;
